@@ -121,27 +121,6 @@ A powerful Python application for converting STL files to G-code, designed for 3
 
 ## 🛠️ Development
 
-### Project Structure
-
-```text
-STL_GCode/
-├── assets/             # Application assets (icons, images, etc.)
-├── config/             # Configuration files
-├── docs/               # Documentation files
-├── scripts/            # Python modules
-│   ├── __init__.py
-│   ├── gcode_editor.py # G-code editor implementation
-│   ├── language_manager.py # Multi-language support
-│   ├── log_viewer.py   # Log viewing functionality
-│   ├── stl_processor.py # STL processing logic
-│   ├── updates.py      # Update checking functionality
-│   └── version.py      # Version management
-├── tests/              # Test files
-├── main.py             # Main application entry point
-├── README.md           # This file
-└── requirements.txt    # Python dependencies
-```
-
 ### Building from Source
 
 1. **Clone the repository**
