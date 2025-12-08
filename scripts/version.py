@@ -22,7 +22,7 @@ VERSION_PATCH = 0
 
 # Version qualifier (pre-release identifier)
 # Can be 'alpha', 'beta', 'rc' (release candidate), or empty string for final release
-VERSION_QUALIFIER = 'beta'
+VERSION_QUALIFIER = ''
 
 def get_version():
     """
