@@ -11,27 +11,17 @@ from PyQt6.QtGui import QDesktopServices, QIcon
 import os
 from pathlib import Path
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
-from scripts.help_translations import HELP_TRANSLATIONS
 
 logger = get_logger(__name__)
 
 class HelpDialog(QDialog):
     """A dialog displaying help information for the application."""
     
-    def __init__(self, language_manager: LanguageManager = None, parent=None):
+    def __init__(self, parent=None):
         """Initialize the help dialog."""
         super().__init__(parent)
         
-        # Initialize language manager
-        self.lang_manager = language_manager or LanguageManager()
-        self.translate = self._translate
-        
-        # Connect language change signal
-        if hasattr(self.lang_manager, 'language_changed'):
-            self.lang_manager.language_changed.connect(self.retranslate_ui)
-        
-        self.setWindowTitle(self.translate("help.window_title"))
+        self.setWindowTitle("Help - STL to G-Code Converter")
         self.setMinimumSize(900, 700)
         
         # Set window properties
@@ -75,18 +65,11 @@ class HelpDialog(QDialog):
         # Set initial translations
         self.retranslate_ui()
     
-    def _translate(self, key: str, **kwargs) -> str:
-        """Translate a key using the language manager."""
-        # First try to get from help translations
-        lang = self.lang_manager.current_language
-        if lang in HELP_TRANSLATIONS and key in HELP_TRANSLATIONS[lang]:
-            text = HELP_TRANSLATIONS[lang][key]
-            if isinstance(text, str) and kwargs:
-                return text.format(**kwargs)
-            return text
-        
-        # Fall back to main translations
-        return self.lang_manager.translate(key, **kwargs)
+    def _translate(self, text: str, **kwargs) -> str:
+        """Return the text as is (for compatibility)."""
+        if kwargs:
+            return text.format(**kwargs)
+        return text
     
     def _add_tab(self, tab_id: str):
         """Add a tab with the given ID to the tab widget."""
@@ -122,17 +105,16 @@ class HelpDialog(QDialog):
         self._update_tab_content(tab_id)
     
     def _update_tab_content(self, tab_id: str):
-        """Update the content of a tab based on the current language."""
+        """Update the content of a tab."""
         if tab_id not in self.tabs:
             return
             
         content = self.tabs[tab_id]
-        html = self.translate(f"help.{tab_id}.content")
+        # Default content if no translation is found
+        html = f"<h1>{tab_id.replace('_', ' ').title()}</h1><p>Help content for {tab_id} will be displayed here.</p>"
         
-        # Add basic HTML structure if not present
-        if not html.strip().lower().startswith(('<!doctype', '<html>')):
-            # Use double curly braces to escape them in the format string
-            html_template = """<!DOCTYPE html>
+        # Add basic HTML structure with double curly braces to escape them in the format string
+        html_template = """<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
@@ -191,8 +173,8 @@ class HelpDialog(QDialog):
     {content}
 </body>
 </html>"""
-            # Format the template with the content
-            html = html_template.format(content=html)
+        # Format the template with the content
+        html = html_template.format(content=html)
         
         content.setHtml(html)
     
@@ -208,16 +190,15 @@ class HelpDialog(QDialog):
                 self.tab_widget.setTabText(tab_index, self.translate(f"help.{tab_id}.tab_title"))
             self._update_tab_content(tab_id)
 
-def show_help(parent=None, language_manager=None):
+def show_help(parent=None):
     """
     Show the help dialog.
     
     Args:
         parent: The parent widget
-        language_manager: Optional LanguageManager instance
     """
     try:
-        dialog = HelpDialog(language_manager=language_manager, parent=parent)
+        dialog = HelpDialog(parent=parent)
         dialog.exec()
     except Exception as e:
         logger.error(f"Error showing help dialog: {e}", exc_info=True)
@@ -233,11 +214,7 @@ if __name__ == "__main__":
     
     app = QApplication(sys.argv)
     
-    # Initialize language manager with test language
-    from scripts.language_manager import LanguageManager
-    lang_manager = LanguageManager()
-    
     # Show the help dialog
-    show_help(language_manager=lang_manager)
+    show_help()
     
     sys.exit(app.exec())

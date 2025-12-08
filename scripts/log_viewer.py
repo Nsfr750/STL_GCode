@@ -15,10 +15,6 @@ from PyQt6.QtCore import Qt, QSize, QTimer
 from PyQt6.QtGui import QTextCharFormat, QColor, QTextCursor, QFont, QPalette
 
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
-
-# Create a global language manager instance
-language_manager = LanguageManager()
 
 class LogViewer(QDockWidget):
     """
@@ -26,10 +22,7 @@ class LogViewer(QDockWidget):
     """
     def __init__(self, parent=None):
         """Initialize the log viewer."""
-        self.language_manager = language_manager
-        self.translate = self.language_manager.translate
-        
-        super().__init__(self.translate("log_viewer.title"), parent)
+        super().__init__("Log Viewer", parent)
         self.setup_ui()
     
     def setup_ui(self):
@@ -97,27 +90,27 @@ class LogViewer(QDockWidget):
         self.top_bar.setSpacing(5)
         
         # Log file selector
-        self.log_file_label = QLabel(self.translate("log_viewer.log_file_label"))
+        self.log_file_label = QLabel("Log File:")
         self.log_file_combo = QComboBox()
         self.log_file_combo.setMinimumWidth(400)
         self.log_file_combo.currentTextChanged.connect(self.change_log_file)
         
         # Log level filter
-        self.filter_label = QLabel(self.translate("log_viewer.labels.log_level"))
+        self.filter_label = QLabel("Log Level:")
         self.filter_combo = QComboBox()
         self.filter_combo.addItems([
-            self.translate("log_viewer.levels.all"),
-            self.translate("log_viewer.levels.debug"),
-            self.translate("log_viewer.levels.info"),
-            self.translate("log_viewer.levels.warning"),
-            self.translate("log_viewer.levels.error"),
-            self.translate("log_viewer.levels.critical")
+            "All",
+            "Debug",
+            "Info",
+            "Warning",
+            "Error",
+            "Critical"
         ])
-        self.filter_combo.setCurrentText(self.translate("log_viewer.levels.info"))
+        self.filter_combo.setCurrentText("Info")
         self.filter_combo.currentTextChanged.connect(self.filter_logs)
         
         # Clear button
-        self.clear_button = QPushButton(self.translate("log_viewer.clear_button"))
+        self.clear_button = QPushButton("Clear")
         self.clear_button.clicked.connect(self.clear_logs)
         
         # Add widgets to top bar
@@ -327,19 +320,21 @@ if __name__ == "__main__":
     
     app = QApplication(sys.argv)
     
-    # Create and show the log viewer
+    # Set up the main window
+    from PyQt6.QtWidgets import QMainWindow
+    main_window = QMainWindow()
+    main_window.setWindowTitle("Log Viewer Test")
+    main_window.resize(1000, 600)
+    
+    # Create and add the log viewer
     log_viewer = LogViewer()
-    log_viewer.show()
+    main_window.setCentralWidget(log_viewer)
     
-    # Add some test log messages
-    logger = get_logger()
-    logger.setLevel(logging.DEBUG)
-    logger.addHandler(LogHandler(log_viewer))
+    # Show the window
+    main_window.show()
     
-    logger.debug("This is a debug message")
-    logger.info("This is an info message")
-    logger.warning("This is a warning message")
-    logger.error("This is an error message")
-    logger.critical("This is a critical message")
+    # Add a test log message
+    logger = get_logger("test_logger")
+    logger.info("Log viewer test started")
     
     sys.exit(app.exec())

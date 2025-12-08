@@ -19,7 +19,6 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QUrl, QSize, QBuffer, QTimer
 from PyQt6.QtGui import QDesktopServices, QPixmap, QPalette, QColor, QIcon, QImage
 
-from scripts.language_manager import LanguageManager
 from typing import Optional
 
 import webbrowser
@@ -30,71 +29,22 @@ from wand.image import Image as WandImage
 
 
 class SponsorDialog(QDialog):
-    def __init__(self, parent=None, language_manager: Optional[LanguageManager] = None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-
-        # Initialize language manager
-        self.lang_manager = language_manager or LanguageManager()
-
-        # Connect language changed signal
-        if self.lang_manager:
-            self.lang_manager.language_changed.connect(self.on_language_changed)
 
         self.setMinimumSize(500, 400)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
+        self.setWindowTitle("Support Development")
 
         # Initialize UI
         self.setup_ui()
-
-        # Set initial translations
-        self.retranslate_ui()
-
-    def translate(self, key: str, **kwargs) -> str:
-        """Helper method to get translated text."""
-        if hasattr(self, "lang_manager") and self.lang_manager:
-            return self.lang_manager.translate(key, **kwargs)
-        return key  # Fallback to key if no translation available
-
-    def on_language_changed(self, lang_code: str) -> None:
-        """Handle language change."""
-        self.retranslate_ui()
-
-    def retranslate_ui(self) -> None:
-        """Retranslate the UI elements."""
-        self.setWindowTitle(self.translate("support_development"))
-
-        if hasattr(self, "title_label"):
-            self.title_label.setText(self.translate("support_app_name"))
-
-        if hasattr(self, "message_label"):
-            self.message_label.setText(self.translate("support_project_description"))
-
-        if hasattr(self, "github_btn"):
-            self.github_btn.setText(self.translate("github_sponsors"))
-            self.github_btn.clicked.connect(
-                lambda: QDesktopServices.openUrl(
-                    QUrl("https://github.com/sponsors/Nsfr750")
-                )
-            )
-
-        if hasattr(self, "monero_label"):
-            self.monero_label.setText(f"{self.translate('monero')}:")
-
-        if hasattr(self, "close_btn"):
-            self.close_btn.setText(self.translate("close"))
-
-        if hasattr(self, "donate_btn"):
-            self.donate_btn.setText(self.translate("donate_with_paypal"))
-
-        if hasattr(self, "copy_monero_btn"):
-            self.copy_monero_btn.setText(self.translate("copy_monero_address"))
 
     def setup_ui(self):
         """Initialize the UI components."""
         layout = QVBoxLayout(self)
 
         # Title
-        self.title_label = QLabel()
+        self.title_label = QLabel("STL to G-Code Converter")
         self.title_label.setStyleSheet(
             "font-size: 18px; font-weight: bold; margin-bottom: 20px;"
         )
@@ -102,7 +52,10 @@ class SponsorDialog(QDialog):
         layout.addWidget(self.title_label)
 
         # Message
-        self.message_label = QLabel()
+        self.message_label = QLabel(
+            "Thank you for considering supporting the development of STL to G-Code Converter.\n\n"
+            "Your support helps ensure the continued development and improvement of this software."
+        )
         self.message_label.setWordWrap(True)
         self.message_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.message_label)
@@ -112,7 +65,7 @@ class SponsorDialog(QDialog):
         grid = QGridLayout(grid_container)
 
         # GitHub button
-        self.github_btn = QPushButton()
+        self.github_btn = QPushButton("Sponsor on GitHub")
         self.github_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.github_btn.setStyleSheet(
             """
@@ -129,6 +82,11 @@ class SponsorDialog(QDialog):
             }
         """
         )
+        self.github_btn.clicked.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl("https://github.com/sponsors/Nsfr750")
+            )
+        )
 
         # PayPal
         self.paypal_label = QLabel()
@@ -138,7 +96,7 @@ class SponsorDialog(QDialog):
         # Monero
         monero_address = "47Jc6MC47WJVFhiQFYwHyBNQP5BEsjUPG6tc8R37FwcTY8K5Y3LvFzveSXoGiaDQSxDrnCUBJ5WBj6Fgmsfix8VPD4w3gXF"
         monero_label = "XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR "
-        self.monero_label = QLabel()
+        self.monero_label = QLabel("Monero (XMR):")
         monero_address_label = QLabel(monero_label)
         monero_address_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -193,7 +151,7 @@ class SponsorDialog(QDialog):
             self.qr_label = QLabel()
             self.qr_label.setPixmap(pixmap)
             self.qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.qr_label.setToolTip(self.translate("scan_to_donate_xmr"))
+            self.qr_label.setToolTip("Scan to donate XMR")
 
             # Add some styling to make it more visible
             self.qr_label.setStyleSheet(
@@ -209,13 +167,13 @@ class SponsorDialog(QDialog):
 
         except Exception as e:
             print(f"Error generating QR code: {e}")
-            self.qr_label = QLabel(self.translate("qr_generation_failed"))
+            self.qr_label = QLabel("Error generating QR code")
             self.qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.qr_label.setStyleSheet("color: #ff4444; font-weight: bold;")
 
         # Add widgets to grid
         grid.addWidget(
-            QLabel(f"<h3>{self.translate('ways_to_support')}</h3>"), 0, 0, 1, 2
+            QLabel("<h3>Ways to Support</h3>"), 0, 0, 1, 2
         )
         grid.addWidget(self.github_btn, 1, 0, 1, 2)
         grid.addWidget(self.paypal_label, 2, 0, 1, 2)
@@ -245,12 +203,12 @@ class SponsorDialog(QDialog):
         other_help = QTextBrowser()
         other_help.setOpenExternalLinks(True)
         other_help.setHtml(
-            f"<h3>{self.translate('other_ways_to_help')}</h3>"
-            f"<ul>"
-            f"<li>{self.translate('star_on_github')} <a href=\"https://github.com/Nsfr750/Images-Deduplicator\">GitHub</a></li>"
-            f"<li>{self.translate('report_bugs')}</li>"
-            f"<li>{self.translate('share_with_others')}</li>"
-            f"</ul>"
+            "<h3>Other Ways to Help</h3>"
+            "<ul>"
+            "<li>Star on GitHub <a href=\"https://github.com/Nsfr750/STL_GCode\">GitHub</a></li>"
+            "<li>Report bugs</li>"
+            "<li>Share with others</li>"
+            "</ul>"
         )
         other_help.setMaximumHeight(150)
         other_help.setStyleSheet(
@@ -270,55 +228,25 @@ class SponsorDialog(QDialog):
         button_layout = QHBoxLayout()
 
         # Close button
-        self.close_btn = QPushButton()
+        self.close_btn = QPushButton("Close")
         self.close_btn.clicked.connect(self.accept)
-
-        # Donate button
-        self.donate_btn = QPushButton()
-        self.donate_btn.setStyleSheet(
+        self.close_btn.setStyleSheet(
             """
             QPushButton {
-                background-color: #0079C1;
+                background-color: #f44336;
                 color: white;
-                padding: 8px 16px;
                 border: none;
                 border-radius: 4px;
+                padding: 8px 16px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #0062A3;
+                background-color: #d32f2f;
             }
         """
-        )
-        self.donate_btn.clicked.connect(self.open_paypal_link)
-
-        # Copy Monero address button
-        self.copy_monero_btn = QPushButton()
-        self.copy_monero_btn.setStyleSheet(
-            """
-            QPushButton {
-                background-color: #F26822;
-                color: white;
-                padding: 8px 16px;
-                border: none;
-                border-radius: 4px;
-                font-weight: bold;
-                margin-right: 10px;
-            }
-            QPushButton:hover {
-                background-color: #D45B1D;
-            }
-        """
-        )
-        self.copy_monero_btn.clicked.connect(
-            lambda: self.copy_to_clipboard(monero_address)
         )
 
         button_layout.addWidget(self.close_btn)
-        button_layout.addStretch()
-        button_layout.addWidget(self.copy_monero_btn)
-        button_layout.addWidget(self.donate_btn)
-
         layout.addLayout(button_layout)
 
         # Apply dark theme

@@ -45,7 +45,6 @@
 
 - [x] Updated README with new features
 - [x] Added comprehensive CHANGELOG
-- [x] Updated PREREQUISITES.md
 - [x] Added inline code documentation
 
 ## In Progress (v2.2.0)
