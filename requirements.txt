@@ -15,8 +15,8 @@ psutil>=5.9.0  # For system monitoring
 
 # Visualization
 matplotlib>=3.8.0
-wand>=0.6.13
-qrcode>=8.2 
+wand>=0.6.13  # Use Wand instead of PIL/Pillow for image processing
+qrcode>=8.2  # Uses Wand for QR code generation
 
 # Documentation & Markup
 markdown>=3.5.0  # For rendering markdown
@@ -29,6 +29,7 @@ packaging>=23.2
 urllib3>=2.0.7
 python-dateutil>=2.8.2
 six>=1.16.0  # Python 2 and 3 compatibility
+nuitka>=2.8.9
 
 # Development Dependencies
 black>=23.11.0
@@ -39,3 +40,7 @@ mypy>=1.7.0
 
 # Optional Dependencies (for advanced features)
 opencv-python-headless>=4.8.0  # For advanced image processing
+
+# Note: PIL/Pillow is explicitly not used in this project.
+# All image processing should be done using Wand (wand) instead.
+# If any dependency tries to install PIL/Pillow, it should be configured to use Wand instead.

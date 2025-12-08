@@ -1,6 +1,6 @@
 # STL to GCode Converter
 
-A powerful Python application for converting STL files to G-code, designed for 3D printing and CNC machining. The application features a modern GUI built with **PyQt6**, numpy-stl for STL file processing, and matplotlib for high-quality 3D visualization.
+A powerful Python application for converting STL files to G-code, designed for 3D printing and CNC machining. The application features a modern GUI built with **PyQt6**, numpy-stl for STL file processing, and matplotlib for high-quality 3D visualization. The application uses **Wand** (based on ImageMagick) for all image processing needs, providing a robust and efficient alternative to PIL/Pillow.
 
 ![Screenshot of the Application](assets/screenshot.png)
 
@@ -9,6 +9,7 @@ A powerful Python application for converting STL files to G-code, designed for 3
 ### 🖥️ Modern User Interface
 
 - Built with PyQt6 for a native look and feel
+- **Wand (ImageMagick) for all image processing needs** - No PIL/Pillow dependency
 - Dark theme with customizable styles
 - Dockable panels for flexible workspace
 - Responsive design that works on different screen sizes
@@ -113,11 +114,43 @@ A powerful Python application for converting STL files to G-code, designed for 3
    pip install -r requirements.txt
    ```
 
+   > **Note:** This application uses **Wand** (based on ImageMagick) for all image processing.
+   > - On Windows, you may need to install ImageMagick manually from [ImageMagick's official website](https://imagemagick.org/script/download.php)
+   > - On macOS: `brew install imagemagick`
+   > - On Ubuntu/Debian: `sudo apt-get install libmagickwand-dev`
+   > - On Fedora: `sudo dnf install ImageMagick-devel`
+
 4. **Run the application**
 
    ```bash
    python main.py
    ```
+
+## 🖼️ Image Processing with Wand
+
+This application uses **Wand** (based on ImageMagick) for all image processing needs instead of PIL/Pillow. Key benefits include:
+
+- **Better performance** for complex image operations
+- **Wider format support** through ImageMagick's extensive codec support
+- **More consistent behavior** across different platforms
+- **No PIL/Pillow dependency** - reducing potential conflicts and security vulnerabilities
+
+### Using Wand in Your Code
+
+If you're contributing to this project, please use Wand for all image processing. Example usage:
+
+```python
+from wand.image import Image
+
+# Open an image
+with Image(filename='input.png') as img:
+    # Resize
+    img.resize(320, 240)
+    # Apply effects
+    img.rotate(90)
+    # Save the result
+    img.save(filename='output.png')
+```
 
 ## 🛠️ Development
 
