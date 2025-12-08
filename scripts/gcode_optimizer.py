@@ -11,12 +11,6 @@ import re
 from collections import defaultdict
 import logging
 
-# Import the language manager
-from scripts.language_manager import LanguageManager
-
-# Create a global language manager instance
-language_manager = LanguageManager()
-
 logger = logging.getLogger(__name__)
 
 class GCodeOptimizer:
@@ -158,7 +152,7 @@ class GCodeOptimizer:
                         'command': 'G1',
                         'e': -retract_dist,
                         'f': retract_speed * 60,  # Convert to mm/min
-                        'comment': 'retract'
+                        'comment': 'Retract filament'
                     })
                     extruded = False
             else:
@@ -168,7 +162,7 @@ class GCodeOptimizer:
                         'command': 'G1',
                         'e': retract_dist,
                         'f': retract_speed * 60,  # Convert to mm/min
-                        'comment': 'unretract'
+                        'comment': 'Unretract filament'
                     })
                     extruded = True
             

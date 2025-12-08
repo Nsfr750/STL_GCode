@@ -13,7 +13,6 @@ import logging
 from scripts.logger import get_logger
 
 from .gcode_validator import GCodeValidator, ValidationIssue, ValidationSeverity, PrinterLimits
-from .language_manager import LanguageManager
 
 class GCodeLexer(QsciLexerCustom):
     """Custom lexer for G-code syntax highlighting."""
@@ -114,23 +113,15 @@ class GCodeEditor(QsciScintilla):
     # Signals
     validation_complete = pyqtSignal(list)  # List of ValidationIssue objects
     
-    def __init__(self, parent=None, language_manager: Optional[LanguageManager] = None):
+    def __init__(self, parent=None):
         super().__init__(parent)
         self.validator = GCodeValidator()
         self.issues = []
-        self.language_manager = language_manager or LanguageManager()
         self._setup_editor()
         self._setup_validation()
-        self._connect_signals()
-    
-    def _connect_signals(self):
-        """Connect language manager signals."""
-        if self.language_manager:
-            self.language_manager.language_changed.connect(self.retranslate_ui)
     
     def retranslate_ui(self):
-        """Retranslate UI elements on language change."""
-        # This editor doesn't have many UI elements to retranslate
+        """UI elements are in English by default."""
         pass
     
     def _setup_editor(self):
@@ -247,12 +238,10 @@ class GCodeEditor(QsciScintilla):
 class GCodeEditorWidget(QWidget):
     """Widget containing the G-code editor with validation results."""
     
-    def __init__(self, parent=None, language_manager: Optional[LanguageManager] = None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.language_manager = language_manager or LanguageManager()
         self._setup_ui()
         self._setup_connections()
-        self.retranslate_ui()
     
     def _setup_ui(self):
         """Set up the UI components."""
@@ -262,7 +251,7 @@ class GCodeEditorWidget(QWidget):
         splitter = QSplitter(Qt.Orientation.Vertical)
         
         # Create editor
-        self.editor = GCodeEditor(language_manager=self.language_manager)
+        self.editor = GCodeEditor()
         
         # Create issues panel
         self.issues_panel = QWidget()
@@ -291,24 +280,13 @@ class GCodeEditorWidget(QWidget):
     def _setup_connections(self):
         """Set up signal connections."""
         self.editor.validation_complete.connect(self._on_validation_complete)
-        if self.language_manager:
-            self.language_manager.language_changed.connect(self.retranslate_ui)
-    
-    def retranslate_ui(self):
-        """Retranslate UI elements when language changes."""
-        if not self.issues_list.count():
-            self.issues_label.setText(
-                self.language_manager.get_translation("gcode_editor.no_issues")
-            )
     
     def _on_validation_complete(self, issues):
         """Handle validation completion."""
         self.issues_list.clear()
         
         if not issues:
-            self.issues_label.setText(
-                self.language_manager.get_translation("gcode_editor.no_issues_found")
-            )
+            self.issues_label.setText("No issues found")
             self.issues_list.setVisible(False)
             return
         
@@ -319,50 +297,26 @@ class GCodeEditorWidget(QWidget):
         
         status = []
         if error_count:
-            status.append(
-                self.language_manager.get_translation(
-                    "gcode_editor.error_count", 
-                    count=error_count
-                )
-            )
+            status.append(f"{error_count} error(s)")
         if warning_count:
-            status.append(
-                self.language_manager.get_translation(
-                    "gcode_editor.warning_count", 
-                    count=warning_count
-                )
-            )
+            status.append(f"{warning_count} warning(s)")
         if info_count:
-            status.append(
-                self.language_manager.get_translation(
-                    "gcode_editor.info_count", 
-                    count=info_count
-                )
-            )
+            status.append(f"{info_count} info message(s)")
         
         if status:
             self.issues_label.setText(" • ".join(status))
         else:
-            self.issues_label.setText(
-                self.language_manager.get_translation("gcode_editor.no_issues")
-            )
+            self.issues_label.setText("No issues found")
         
         # Add issues to list
         for issue in issues:
-            icon = "🛑"  # Default icon for errors
+            icon = ""  # Default icon for errors
             if issue.severity == ValidationSeverity.WARNING:
-                icon = "⚠️"
+                icon = ""
             elif issue.severity == ValidationSeverity.INFO:
-                icon = "ℹ️"
+                icon = ""
                 
-            self.issues_list.addItem(
-                self.language_manager.get_translation(
-                    "gcode_editor.issue_line",
-                    icon=icon,
-                    line=issue.line_number,
-                    message=issue.message
-                )
-            )
+            self.issues_list.addItem(f"Line {issue.line_number}: {issue.message}")
         
         self.issues_list.setVisible(True)
     

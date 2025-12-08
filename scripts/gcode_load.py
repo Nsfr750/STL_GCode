@@ -10,11 +10,6 @@ from scripts.logger import get_logger
 from pathlib import Path
 from typing import Optional, Dict, Any, Tuple
 from PyQt6.QtWidgets import QFileDialog, QMessageBox, QWidget
-from scripts.language_manager import LanguageManager
-
-# Initialize language manager
-language_manager = LanguageManager()
-
 logger = get_logger(__name__)
 
 def open_gcode_file(parent: Optional[QWidget] = None, file_path: Optional[str] = None) -> Tuple[Optional[str], Dict[str, Any]]:
@@ -43,24 +38,21 @@ def open_gcode_file(parent: Optional[QWidget] = None, file_path: Optional[str] =
         if not file_path:
             file_path, _ = QFileDialog.getOpenFileName(
                 parent,
-                language_manager.translate("gcode.loading.open_dialog_title"),
+                "Open G-code File",
                 "",
-                language_manager.translate("gcode.loading.file_filter")
+                "G-code Files (*.gcode *.nc *.tap);;All Files (*)"
             )
             
             if not file_path:
-                logger.debug(language_manager.translate("gcode.loading.no_file_selected"))
+                logger.debug("No file selected")
                 return None, result
         
         # Validate file path
         path = Path(file_path)
         if not path.exists() or not path.is_file():
-            error_msg = language_manager.translate(
-                "gcode.loading.file_not_found", 
-                file_path=file_path
-            )
+            error_msg = f"File not found: {file_path}"
             logger.error(error_msg)
-            result['error'] = language_manager.translate("error_handling.file_not_found", file_path=file_path)
+            result['error'] = f"File not found: {file_path}"
             result['error_details'] = error_msg
             return None, result
             
@@ -69,33 +61,24 @@ def open_gcode_file(parent: Optional[QWidget] = None, file_path: Optional[str] =
         size_mb = file_size / (1024 * 1024)
         
         if file_size > 50 * 1024 * 1024:  # 50MB
-            logger.warning(language_manager.translate(
-                "gcode.loading.large_file_detected",
-                size_mb=size_mb
-            ))
+            logger.warning(f"Large file detected: {size_mb:.1f}MB")
             
             if parent is not None:
                 reply = QMessageBox.question(
                     parent,
-                    language_manager.translate("gcode.loading.large_file_title"),
-                    language_manager.translate(
-                        "gcode.loading.large_file_message",
-                        size_mb=size_mb
-                    ),
+                    "Large File Detected",
+                    f"This file is {size_mb:.1f}MB in size and may take a while to load.\n\nDo you want to continue?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 )
                 
                 if reply != QMessageBox.StandardButton.Yes:
-                    logger.info(language_manager.translate("gcode.loading.user_canceled"))
-                    result['error'] = language_manager.translate("gcode.loading.operation_canceled")
-                    result['error_details'] = language_manager.translate("gcode.loading.user_canceled")
+                    logger.info("User canceled operation")
+                    result['error'] = "Operation canceled"
+                    result['error_details'] = "User canceled the operation"
                     return None, result
         
         # Read the G-code file
-        logger.info(language_manager.translate(
-            "gcode.loading.loading_file",
-            file_path=file_path
-        ))
+        logger.info(f"Loading file: {file_path}")
         
         with open(file_path, 'r', encoding='utf-8', errors='replace') as f:
             gcode_content = f.read()
@@ -109,40 +92,26 @@ def open_gcode_file(parent: Optional[QWidget] = None, file_path: Optional[str] =
             'line_count': len(gcode_content.splitlines())
         })
         
-        logger.info(language_manager.translate(
-            "gcode.loading.success",
-            file_name=path.name,
-            file_size=file_size,
-            line_count=result['line_count']
-        ))
+        logger.info(f"Successfully loaded {path.name} ({file_size} bytes, {result['line_count']} lines)")
         
         return gcode_content, result
         
     except PermissionError as e:
-        error_msg = language_manager.translate(
-            "gcode.loading.permission_denied",
-            file_path=file_path
-        )
+        error_msg = f"Permission denied when accessing file: {file_path}"
         logger.error(error_msg)
         result['error'] = error_msg
         result['error_details'] = str(e)
         return None, result
         
     except IOError as e:
-        error_msg = language_manager.translate(
-            "gcode.loading.io_error",
-            file_path=file_path
-        )
+        error_msg = f"Error reading file: {file_path}"
         logger.error(error_msg, exc_info=True)
         result['error'] = error_msg
         result['error_details'] = str(e)
         return None, result
         
     except Exception as e:
-        error_msg = language_manager.translate(
-            "gcode.loading.unexpected_error",
-            file_path=file_path
-        )
+        error_msg = f"Unexpected error while processing file: {file_path}"
         logger.error(error_msg, exc_info=True)
         result['error'] = error_msg
         result['error_details'] = str(e)
@@ -158,7 +127,7 @@ def show_file_open_error(parent: QWidget, error_details: str) -> None:
     """
     QMessageBox.critical(
         parent,
-        language_manager.translate("error_handling.error_dialog_title", error_type="File Open Error"),
+        "File Open Error",
         error_details,
         QMessageBox.StandardButton.Ok
     )

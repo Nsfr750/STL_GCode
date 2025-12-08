@@ -8,7 +8,7 @@ import os
 import re
 import logging
 from scripts.logger import get_logger
-from scripts.translations import get_language_manager
+# Language manager removed - using hardcoded English strings
 from pathlib import Path
 from typing import Optional
 
@@ -102,7 +102,7 @@ class CodeEditor(QPlainTextEdit):
         self.highlight_gcode()
     
     def highlight_gcode(self):
-        """Evidenzia la sintassi G-code."""
+        """Highlight G-code syntax."""
         cursor = self.textCursor()
         format_normal = QTextCharFormat()
         format_normal.setForeground(QColor("#e0e0e0"))
@@ -111,15 +111,15 @@ class CodeEditor(QPlainTextEdit):
         cursor.select(QTextCursor.SelectionType.Document)
         cursor.mergeCharFormat(format_normal)
         
-        # Opzionale: aggiungi qui la logica per evidenziare comandi G-code specifici
-        # es. G0, G1, M104, ecc.
+        # Optional: Add logic to highlight specific G-code commands
+        # e.g., G0, G1, M104, etc.
         
         self.setTextCursor(cursor)
         
     def resizeEvent(self, event):
-        """Override del resize event per gestire il ridimensionamento."""
+        """Override resize event to handle resizing."""
         super().resizeEvent(event)
-        # Aggiorna l'area del numero di riga se necessario
+        # Update line number area if needed
         if self.line_number_area is not None:
             self.line_number_area.setGeometry(0, 0, 0, 0)
 
@@ -130,7 +130,7 @@ class GCodeViewer(QDialog):
         self.language_manager = get_language_manager()
         self.translate = self.language_manager.translate
         
-        self.setWindowTitle(self.translate("gcode_viewer.title"))
+        self.setWindowTitle("G-code Viewer")
         self.setGeometry(100, 100, 1000, 800)
         self.setStyleSheet("""
             QDialog {
@@ -172,25 +172,25 @@ class GCodeViewer(QDialog):
         toolbar = QHBoxLayout()
         
         # Open button
-        self.open_btn = QPushButton(self.translate("gcode_viewer.buttons.open"))
+        self.open_btn = QPushButton("Open")
         self.open_btn.clicked.connect(self.open_file)
         toolbar.addWidget(self.open_btn)
         
         # Save button
-        self.save_btn = QPushButton(self.translate("gcode_viewer.buttons.save"))
+        self.save_btn = QPushButton("Save")
         self.save_btn.clicked.connect(self.save_file)
         self.save_btn.setEnabled(False)
         toolbar.addWidget(self.save_btn)
         
         # Search
-        toolbar.addWidget(QLabel(self.translate("gcode_viewer.search.placeholder").replace("...", "")))
+        toolbar.addWidget(QLabel("Search:"))
         self.search_edit = QLineEdit()
-        self.search_edit.setPlaceholderText(self.translate("gcode_viewer.search.placeholder"))
+        self.search_edit.setPlaceholderText("Search G-code...")
         self.search_edit.returnPressed.connect(self.search_text)
         toolbar.addWidget(self.search_edit)
         
         # Line number
-        self.line_number_label = QLabel(self.translate("gcode_viewer.line_number", number=0))
+        self.line_number_label = QLabel("Line: 0")
         toolbar.addWidget(self.line_number_label)
         
         # Add stretch to push elements to the left
@@ -216,9 +216,9 @@ class GCodeViewer(QDialog):
         """Open a G-code file."""
         file_name, _ = QFileDialog.getOpenFileName(
             self,
-            self.translate("gcode_viewer.file_dialog.open_title"),
+            "Open G-code File",
             "",
-            self.translate("gcode_viewer.file_dialog.filter")
+            "G-code Files (*.gcode *.nc);;All Files (*)"
         )
         
         if file_name:
@@ -234,15 +234,15 @@ class GCodeViewer(QDialog):
                 f.write(self.editor.toPlainText())
             QMessageBox.information(
                 self, 
-                self.translate("gcode_viewer.messages.success"),
-                self.translate("gcode_viewer.messages.file_saved")
+                "Success",
+                "File saved successfully"
             )
         except Exception as e:
             self.logger.error(f"Error saving file: {e}")
             QMessageBox.critical(
                 self, 
-                self.translate("gcode_viewer.messages.error"),
-                self.translate("gcode_viewer.messages.save_error", error=str(e))
+                "Error",
+                f"Error saving file: {str(e)}"
             )
     
     def search_text(self):
@@ -262,8 +262,8 @@ class GCodeViewer(QDialog):
         if not found:
             QMessageBox.information(
                 self, 
-                self.translate("gcode_viewer.search.not_found_title"),
-                self.translate("gcode_viewer.search.not_found", text=search_text)
+                "Not Found",
+                f"Text not found: {search_text}"
             )
     
     def display_gcode(self, file_path):
@@ -273,7 +273,7 @@ class GCodeViewer(QDialog):
                 content = f.read()
             
             self.current_file = file_path
-            self.setWindowTitle(self.translate("gcode_viewer.title_with_file", filename=os.path.basename(file_path)))
+            self.setWindowTitle(f"G-code Viewer - {os.path.basename(file_path)}")
             self.editor.setPlainText(content)
             self.save_btn.setEnabled(True)
             
@@ -281,15 +281,15 @@ class GCodeViewer(QDialog):
             self.logger.error(f"Error loading file: {e}")
             QMessageBox.critical(
                 self, 
-                self.translate("gcode_viewer.messages.error"),
-                self.translate("gcode_viewer.messages.load_error", error=str(e))
+                "Error",
+                f"Error loading file: {str(e)}"
             )
     
     def update_line_number(self):
         """Update the current line number display."""
         cursor = self.editor.textCursor()
         line = cursor.blockNumber() + 1
-        self.line_number_label.setText(self.translate("gcode_viewer.line_number", number=line))
+        self.line_number_label.setText(f"Line: {line}")
 
 # For testing
 if __name__ == "__main__":

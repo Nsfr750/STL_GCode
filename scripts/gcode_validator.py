@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import List, Dict, Optional, Tuple, Set, Pattern
 from scripts.logger import get_logger
-from .language_manager import LanguageManager
+# Language manager removed - using hardcoded English strings
 
 class ValidationSeverity(Enum):
     """Severity levels for validation issues."""
@@ -20,10 +20,9 @@ class ValidationSeverity(Enum):
     ERROR = auto()
     CRITICAL = auto()
     
-    def get_display_name(self, language_manager: LanguageManager) -> str:
-        """Get the localized display name for this severity level."""
-        key = f"validation.severity.{self.name.lower()}"
-        return language_manager.get_translation(key, default=self.name.title())
+    def get_display_name(self) -> str:
+        """Get the display name for this severity level."""
+        return self.name.title()
 
 @dataclass
 class ValidationIssue:
@@ -35,15 +34,8 @@ class ValidationIssue:
     suggestion: str = ""
     command: str = ""
     
-    def get_localized_message(self, language_manager: LanguageManager) -> str:
-        """Get the localized message for this issue."""
-        # If message is a translation key, use it; otherwise, use as-is
-        if self.message.startswith("validation."):
-            return language_manager.get_translation(
-                self.message, 
-                default=self.message,
-                **self._get_message_params()
-            )
+    def get_display_message(self) -> str:
+        """Get the display message for this issue."""
         return self.message
     
     def _get_message_params(self) -> Dict[str, str]:
@@ -80,11 +72,9 @@ class PrinterLimits:
 class GCodeValidator:
     """Validates G-code for syntax, safety, and printer compatibility."""
     
-    def __init__(self, printer_limits: Optional[PrinterLimits] = None, 
-                 language_manager: Optional[LanguageManager] = None):
-        """Initialize the validator with optional printer limits and language manager."""
+    def __init__(self, printer_limits: Optional[PrinterLimits] = None):
+        """Initialize the validator with optional printer limits."""
         self.printer_limits = printer_limits if printer_limits else PrinterLimits()
-        self.language_manager = language_manager or LanguageManager()
         self.issues: List[ValidationIssue] = []
         self._current_line = 0
         self._current_command = ""
@@ -147,10 +137,7 @@ class GCodeValidator:
         match = self._gcode_pattern.match(line)
         if not match:
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.error.invalid_syntax",
-                    default="Invalid G-code syntax"
-                ),
+                "Invalid G-code syntax",
                 ValidationSeverity.ERROR,
                 line
             )
@@ -169,11 +156,7 @@ class GCodeValidator:
                 params[param] = value
             except (ValueError, IndexError):
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.error.invalid_parameter",
-                        default=f"Invalid parameter value: {param_match.group(0)}",
-                        param=param_match.group(0)
-                    ),
+                    f"Invalid parameter value: {param_match.group(0)}",
                     ValidationSeverity.ERROR,
                     line
                 )
@@ -183,12 +166,7 @@ class GCodeValidator:
             self._process_command(command, params, line)
         except Exception as e:
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.error.processing_command",
-                    default=f"Error processing command: {str(e)}",
-                    command=command,
-                    error=str(e)
-                ),
+                f"Error processing command {command}: {str(e)}",
                 ValidationSeverity.ERROR,
                 line
             )
@@ -235,11 +213,7 @@ class GCodeValidator:
                 tool = int(command[1:])
                 if tool < 0 or tool >= self.printer_limits.extruder_count:
                     self._add_issue(
-                        self.language_manager.get_translation(
-                            "validation.error.invalid_tool",
-                            default=f"Invalid tool number: T{tool}",
-                            tool=tool
-                        ),
+                        f"Invalid tool number: T{tool}",
                         ValidationSeverity.ERROR,
                         original_line
                     )
@@ -247,11 +221,7 @@ class GCodeValidator:
                     self._state['current_tool'] = tool
             except (ValueError, IndexError):
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.error.invalid_tool_selection",
-                        default=f"Invalid tool selection: {command}",
-                        command=command
-                    ),
+                    f"Invalid tool selection: {command}",
                     ValidationSeverity.ERROR,
                     original_line
                 )
@@ -263,21 +233,13 @@ class GCodeValidator:
             feedrate = params['F']
             if feedrate < 0:
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.error.negative_feedrate",
-                        default="Feedrate cannot be negative"
-                    ),
+                    "Feedrate cannot be negative",
                     ValidationSeverity.ERROR,
                     original_line
                 )
             elif feedrate > self.printer_limits.max_feedrate['x']:
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.warning.feedrate_exceeds_max",
-                        default="Feedrate {feedrate} exceeds maximum of {max_feedrate}",
-                        feedrate=feedrate,
-                        max_feedrate=self.printer_limits.max_feedrate['x']
-                    ),
+                    f"Feedrate {feedrate} exceeds maximum of {self.printer_limits.max_feedrate['x']}",
                     ValidationSeverity.WARNING,
                     original_line
                 )
@@ -294,13 +256,7 @@ class GCodeValidator:
                     max_pos = self.printer_limits.bed_size[axis_idx]
                     if value < 0 or value > max_pos:
                         self._add_issue(
-                            self.language_manager.get_translation(
-                                "validation.error.axis_out_of_bounds",
-                                default="{axis} position {value} is out of bounds (0-{max_pos})",
-                                axis=axis,
-                                value=value,
-                                max_pos=max_pos
-                            ),
+                            f"{axis} position {value} is out of bounds (0-{max_pos})",
                             ValidationSeverity.WARNING if command == 'G0' else ValidationSeverity.ERROR,
                             original_line
                         )
@@ -333,14 +289,7 @@ class GCodeValidator:
             temp = params['S']
             if temp < self.printer_limits.min_temp or temp > self.printer_limits.max_temp:
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.warning.temp_out_of_range",
-                        default=("Extruder temperature {temp}°C is outside safe range "
-                               "({min_temp}-{max_temp}°C)"),
-                        temp=temp,
-                        min_temp=self.printer_limits.min_temp,
-                        max_temp=self.printer_limits.max_temp
-                    ),
+                    f"Extruder temperature {temp}°C is outside safe range ({self.printer_limits.min_temp}-{self.printer_limits.max_temp}°C)",
                     ValidationSeverity.WARNING if wait else ValidationSeverity.ERROR,
                     self._current_command
                 )
@@ -350,10 +299,7 @@ class GCodeValidator:
         """Process M140/M190 (Set/Set and Wait for Bed Temperature) command."""
         if not self.printer_limits.has_heated_bed:
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.warning.no_heated_bed",
-                    default="Printer does not have a heated bed"
-                ),
+                "Printer does not have a heated bed",
                 ValidationSeverity.WARNING,
                 self._current_command
             )
@@ -363,14 +309,7 @@ class GCodeValidator:
             temp = params['S']
             if temp < self.printer_limits.min_bed_temp or temp > self.printer_limits.max_bed_temp:
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.warning.bed_temp_out_of_range",
-                        default=("Bed temperature {temp}°C is outside safe range "
-                               "({min_temp}-{max_temp}°C)"),
-                        temp=temp,
-                        min_temp=self.printer_limits.min_bed_temp,
-                        max_temp=self.printer_limits.max_bed_temp
-                    ),
+                    f"Bed temperature {temp}°C is outside safe range ({self.printer_limits.min_bed_temp}-{self.printer_limits.max_bed_temp}°C)",
                     ValidationSeverity.WARNING if wait else ValidationSeverity.ERROR,
                     self._current_command
                 )
@@ -380,10 +319,7 @@ class GCodeValidator:
         """Process M106 (Set Fan Speed) command."""
         if not self.printer_limits.has_fan:
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.warning.no_controllable_fan",
-                    default="Printer does not have a controllable fan"
-                ),
+                "Printer does not have a controllable fan",
                 ValidationSeverity.WARNING,
                 self._current_command
             )
@@ -393,11 +329,7 @@ class GCodeValidator:
             speed = params['S']
             if speed < 0 or speed > 255:
                 self._add_issue(
-                    self.language_manager.get_translation(
-                        "validation.error.invalid_fan_speed",
-                        default="Fan speed {speed} is outside valid range (0-255)",
-                        speed=speed
-                    ),
+                    f"Fan speed {speed} is outside valid range (0-255)",
                     ValidationSeverity.ERROR,
                     self._current_command
                 )
@@ -410,10 +342,7 @@ class GCodeValidator:
             self._state['fan_speed'] == 0 and 
             self.printer_limits.has_fan):
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.warning.hotend_hot_fan_off",
-                    default="Hotend is hot but part cooling fan is off"
-                ),
+                "Hotend is hot but part cooling fan is off",
                 ValidationSeverity.WARNING,
                 line_number=self._current_line
             )
@@ -422,10 +351,7 @@ class GCodeValidator:
         if (self._state['extruder_temp'] > 50 and 
             self._state['position']['z'] > 10):
             self._add_issue(
-                self.language_manager.get_translation(
-                    "validation.warning.hotend_hot_away_from_bed",
-                    default="Hotend is hot but appears to be away from the print area"
-                ),
+                "Hotend is hot but appears to be away from the print area",
                 ValidationSeverity.WARNING,
                 line_number=self._current_line
             )
@@ -445,8 +371,7 @@ class GCodeValidator:
             command=self._current_command
         ))
 
-def validate_gcode(gcode: str, printer_limits: Optional[PrinterLimits] = None,
-                 language_manager: Optional[LanguageManager] = None) -> List[ValidationIssue]:
+def validate_gcode(gcode: str, printer_limits: Optional[PrinterLimits] = None) -> List[ValidationIssue]:
     """
     Validate G-code and return a list of issues.
 
@@ -456,10 +381,9 @@ def validate_gcode(gcode: str, printer_limits: Optional[PrinterLimits] = None,
     Args:
         gcode: The G-code to validate
         printer_limits: Optional PrinterLimits instance. If None, default limits will be used.
-        language_manager: Optional LanguageManager instance for localization.
 
     Returns:
         List of validation issues found
     """
-    validator = GCodeValidator(printer_limits, language_manager)
+    validator = GCodeValidator(printer_limits)
     return validator.validate(gcode)
