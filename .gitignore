@@ -182,3 +182,4 @@ cython_debug/
 /install-scripts
 /.windsurf
 /STL
+/tests
