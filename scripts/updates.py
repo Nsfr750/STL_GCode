@@ -12,8 +12,8 @@ from typing import Any, Dict, Optional, Tuple, Union
 
 import requests
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot, QThread
+from PyQt6.QtWidgets import QMessageBox
 
-from scripts.language_manager import LanguageManager
 from scripts.logger import get_logger
 from scripts.version import __version__
 
@@ -32,29 +32,24 @@ class UpdateChecker(QObject):
     
     def __init__(self, current_version: str = None, config_path: Optional[Path] = None, parent=None):
         """
-        Initialize the update checker.
         
         Args:
-            current_version: Current application version string (e.g., '1.0.0')
-                           If None, will be read from version.py
-            config_path: Optional path to configuration file
-            parent: Parent QObject
+            parent: Parent widget for dialogs
         """
         super().__init__(parent)
-        self.current_version = current_version or __version__
-        self.config_path = config_path or UPDATES_FILE
+        self.parent = parent
+        self.current_version = __version__
+        self.config_path = UPDATES_FILE
+        self.update_available = False
+        self.latest_version = ""
+        self.release_url = ""
+        self.release_notes = ""
         
-        # Initialize language manager
-        self.language_manager = LanguageManager()
-        self.translate = self.language_manager.translate
+        # Set up logging
+        self.logger = get_logger(__name__)
         
-        # Load update configuration
-        self.config = self._load_config()
-        self.last_check = self.config.get('last_check', 0)
-        self.last_version = self.config.get('last_version', '')
-        
-        # Set up the worker thread
-        self.worker = None
+        # Load update settings
+        self.settings = self._load_config()
         self.thread = None
         
         logger.debug(f"Update checker initialized for version {self.current_version}")
@@ -84,11 +79,6 @@ class UpdateChecker(QObject):
         self.session.mount("https://", adapter)
         self.session.mount("http://", adapter)
     
-    def _on_language_changed(self, language: str):
-        """Update translation function when language changes."""
-        logger.debug(f"Update checker language changed to: {language}")
-        self.translate = self.language_manager.translate
-    
     def check_for_updates(self, force: bool = False) -> None:
         """Initiate update check in a background thread."""
         try:
@@ -97,10 +87,10 @@ class UpdateChecker(QObject):
                 self.no_update_available.emit()
                 return
             
-            logger.info(self.translate("updates.checking"))
+            logger.info("Checking for updates...")
             
             self.thread = QThread()
-            self.worker = UpdateWorker(self.current_version, self.translate)
+            self.worker = UpdateWorker(self.current_version)
             self.worker.moveToThread(self.thread)
             
             self.thread.started.connect(self.worker.check)
@@ -114,7 +104,7 @@ class UpdateChecker(QObject):
             self.thread.start()
             
         except Exception as e:
-            error_msg = self.translate("updates.error.check_failed", error=str(e))
+            error_msg = f"Error checking for updates: {str(e)}"
             logger.error(error_msg)
             self.error_occurred.emit(error_msg)
     
@@ -124,8 +114,8 @@ class UpdateChecker(QObject):
             self._save_last_check(self.current_version)
             self.update_available.emit(update_info)
         except Exception as e:
-            error_msg = self.translate("updates.error.check_failed", error=str(e))
-            logger.error(f"Error handling update response: {error_msg}")
+            error_msg = f"Error handling update response: {str(e)}"
+            logger.error(error_msg)
             self.error_occurred.emit(error_msg)
     
     def _should_check(self) -> bool:
@@ -152,9 +142,9 @@ class UpdateChecker(QObject):
             version: The version that was checked
         """
         try:
-            self.config['last_check'] = int(time.time())
-            self.config['last_version'] = version
-            self._save_config(self.config)
+            self.settings['last_check'] = int(time.time())
+            self.settings['last_version'] = version
+            self._save_config(self.settings)
             
         except Exception as e:
             logger.error(f"Error saving last update check time: {e}")
@@ -194,7 +184,7 @@ class UpdateChecker(QObject):
         default_config = {
             'last_check': 0,
             'last_version': '',
-            'update_url': 'https://api.github.com/repos/Nsfr750/STL_to_G-Code/releases/latest',
+            'update_url': 'https://api.github.com/repos/Nsfr750/STL_GCode/releases/latest',
             'check_interval': 86400  # 24 hours in seconds
         }
         
@@ -228,10 +218,9 @@ class UpdateWorker(QObject):
     error_occurred = pyqtSignal(str)
     finished = pyqtSignal()
     
-    def __init__(self, current_version: str, translate_func):
+    def __init__(self, current_version: str):
         super().__init__()
         self.current_version = current_version
-        self.translate = translate_func
         self.session = requests.Session()
         self.session.timeout = 15
     
@@ -245,7 +234,7 @@ class UpdateWorker(QObject):
             
             # Make the request to check for updates
             response = self.session.get(
-                "https://api.github.com/repos/Nsfr750/STL_to_G-Code/releases/latest",
+                "https://api.github.com/repos/Nsfr750/STL_GCode/releases/latest",
                 headers=headers,
                 timeout=15,
                 verify=True  # Enable SSL verification
@@ -257,7 +246,7 @@ class UpdateWorker(QObject):
                     reset_time = int(response.headers.get('X-RateLimit-Reset', time.time() + 3600))
                     wait_time = reset_time - int(time.time())
                     if wait_time > 0:
-                        error_msg = self.translate("updates.error.rate_limit_exceeded", wait_time=wait_time//60)
+                        error_msg = f"Rate limit exceeded. Please try again in {wait_time//60} minutes."
                         self.error_occurred.emit(error_msg)
                         return
             
@@ -268,15 +257,15 @@ class UpdateWorker(QObject):
             self.update_available.emit(latest_release)
             
         except requests.exceptions.RequestException as e:
-            error_msg = self.translate("updates.error.connection")
+            error_msg = "Error checking for updates: Connection failed."
             self.error_occurred.emit(error_msg)
             logger.error(f"Network error during update check: {e}")
         except json.JSONDecodeError as e:
-            error_msg = self.translate("updates.error.invalid_response")
+            error_msg = "Error checking for updates: Invalid response."
             self.error_occurred.emit(error_msg)
             logger.error(f"Invalid JSON response during update check: {e}")
         except Exception as e:
-            error_msg = self.translate("updates.error.check_failed", error=str(e))
+            error_msg = f"Error checking for updates: {str(e)}"
             self.error_occurred.emit(error_msg)
             logger.error(f"Error during update check: {e}")
         finally:
@@ -296,38 +285,33 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
     """
     from PyQt6.QtWidgets import QMessageBox
     
-    # Get language manager for translations
-    from scripts.language_manager import LanguageManager
-    language_manager = LanguageManager()
-    translate = language_manager.translate
-    
     def on_update_available(update_info: dict) -> None:
         """Handle update available event."""
         try:
             # Format the changelog with bullet points
-            changelog = update_info.get('changelog', translate("updates.no_changelog"))
+            changelog = update_info.get('changelog', "No changelog available.")
             formatted_changelog = '\n'.join(f'• {line.strip()}' for line in changelog.split('\n') if line.strip())
             
             # Show update dialog
             msg = QMessageBox(parent)
             msg.setIcon(QMessageBox.Icon.Information)
-            msg.setWindowTitle(translate("updates.available.title"))
-            msg.setText(translate("updates.available.message").format(
-                version=update_info.get('version', '?'),
-                changelog=formatted_changelog
+            msg.setWindowTitle("Update Available")
+            msg.setText("A new version of STL to G-Code is available.\n\nVersion: {}\n\nChangelog:\n{}".format(
+                update_info.get('version', '?'),
+                formatted_changelog
             ))
             
             # Add buttons
             download_btn = msg.addButton(
-                translate("updates.available.download"), 
+                "Download Now", 
                 QMessageBox.ButtonRole.AcceptRole
             )
             later_btn = msg.addButton(
-                translate("updates.available.later"), 
+                "Later", 
                 QMessageBox.ButtonRole.RejectRole
             )
             skip_btn = msg.addButton(
-                translate("updates.available.skip"),
+                "Skip This Version",
                 QMessageBox.ButtonRole.DestructiveRole
             )
             
@@ -338,8 +322,8 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
                 # Handle download
                 QMessageBox.information(
                     parent,
-                    translate("updates.download.starting"),
-                    translate("updates.download.starting_message")
+                    "Downloading Update",
+                    "Downloading update. Please wait..."
                 )
                 # TODO: Implement download logic
                 
@@ -355,8 +339,8 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
         if not silent_if_no_update:
             QMessageBox.information(
                 parent,
-                translate("updates.latest.title"),
-                translate("updates.latest.message").format(version=current_version)
+                "Up to Date",
+                "You are running the latest version of STL to G-Code."
             )
     
     def on_error(error_msg: str) -> None:
@@ -364,7 +348,7 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
         if not silent_if_no_update:
             QMessageBox.warning(
                 parent,
-                translate("updates.error.title"),
+                "Error Checking for Updates",
                 error_msg
             )
     
@@ -388,11 +372,6 @@ if __name__ == "__main__":
     
     # Initialize the application
     app = QApplication(sys.argv)
-    
-    # Initialize language manager
-    from scripts.language_manager import LanguageManager
-    language_manager = LanguageManager()
-    language_manager.set_language('en')  # or 'it' for Italian
     
     # Test with the current version as 0.0.1 to force an update check
     check_for_updates(current_version="0.0.1", force_check=True)

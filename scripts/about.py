@@ -10,7 +10,6 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QSize, QUrl, QT_VERSION_STR, PYQT_VERSION_STR, pyqtSignal
 from PyQt6.QtGui import QPixmap, QIcon, QDesktopServices
 from .version import get_version
-from .language_manager import LanguageManager  # Import LanguageManager
 import os
 import sys
 import platform
@@ -20,46 +19,31 @@ import subprocess
 
 
 class AboutDialog(QDialog):
-    def __init__(self, parent=None, language_manager=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
 
-        # Initialize language manager
-        self.lang_manager = language_manager if language_manager else LanguageManager()
-
-        # Connect language changed signal
-        if self.lang_manager:
-            self.lang_manager.language_changed.connect(self.on_language_changed)
-
-        self.setWindowTitle(self.translate("about_title"))
+        self.setWindowTitle("About - STL to G-Code")
         self.setMinimumSize(500, 400)
 
         # Initialize UI
         self.setup_ui()
 
-    def translate(self, key, **kwargs):
-        """Helper method to get translated text."""
-        if hasattr(self, "lang_manager") and self.lang_manager:
-            return self.lang_manager.translate(key, **kwargs)
-        return key  # Fallback to key if no translation available
-
-    def on_language_changed(self, lang_code):
-        """Handle language change."""
-        self.retranslate_ui()
-
     def retranslate_ui(self):
-        """Retranslate the UI elements."""
-        self.setWindowTitle(self.translate("about_title"))
+        """Set up the UI elements with English text."""
+        self.setWindowTitle("About - STL to G-Code")
 
         # Update title and version
         if hasattr(self, "title_label"):
-            self.title_label.setText(self.translate("app_name"))
+            self.title_label.setText("STL to G-Code")
 
         if hasattr(self, "version_label"):
-            self.version_label.setText(self.translate("version", version=get_version()))
+            self.version_label.setText(f"Version: {get_version()}")
 
         # Update description
         if hasattr(self, "description_label"):
-            self.description_label.setText(self.translate("about_description"))
+            self.description_label.setText(
+                "A powerful tool for converting 3D models to G-code for 3D printing."
+            )
 
         # Update system info
         if hasattr(self, "sys_info"):
@@ -68,7 +52,7 @@ class AboutDialog(QDialog):
         # Update copyright
         if hasattr(self, "copyright_label"):
             self.copyright_label.setText(
-                self.translate("copyright", year="2025", author="Nsfr750")
+                "© 2025 Nsfr750 - All rights reserved"
             )
 
         # Update buttons
@@ -171,7 +155,7 @@ class AboutDialog(QDialog):
         )
         self.github_btn.clicked.connect(
             lambda: QDesktopServices.openUrl(
-                QUrl("https://github.com/Nsfr750/STL_to_G-Code")
+                QUrl("https://github.com/Nsfr750/STL_GCode")
             )
         )
 
@@ -291,7 +275,7 @@ class AboutDialog(QDialog):
             # Import UpdateChecker here to avoid circular imports
             from .updates import UpdateChecker
             
-            self.update_checker = UpdateChecker(parent=self, language_manager=self.lang_manager)
+            self.update_checker = UpdateChecker(parent=self)
             self.update_checker.check_for_updates()
             
         except ImportError as e:

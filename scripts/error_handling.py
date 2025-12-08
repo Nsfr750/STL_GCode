@@ -11,10 +11,6 @@ from PyQt6.QtWidgets import QMessageBox, QApplication
 from PyQt6.QtCore import Qt
 import logging
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
-
-# Initialize language manager
-language_manager = LanguageManager()
 
 # Set up logging
 logger = get_logger(__name__)
@@ -38,7 +34,7 @@ def handle_error(
     """
     # Format the error message
     error_type = type(error).__name__
-    error_msg = str(error) or language_manager.translate("error_handling.no_error_message")
+    error_msg = str(error) or "No error message provided"
     
     if context:
         error_msg = f"{context}: {error_msg}"
@@ -50,7 +46,7 @@ def handle_error(
         # Show error dialog in a non-blocking way
         QMessageBox.critical(
             parent,
-            language_manager.translate("error_handling.error_dialog_title", error_type=error_type),
+            f"{error_type} Error",
             error_msg,
             QMessageBox.StandardButton.Ok,
             QMessageBox.StandardButton.Ok
@@ -74,36 +70,17 @@ def handle_file_error(
     file_name = os.path.basename(file_path)
     
     if isinstance(error, PermissionError):
-        msg = language_manager.translate(
-            "error_handling.permission_denied",
-            operation=operation,
-            file_name=file_name
-        )
+        msg = f"Permission denied: Cannot {operation} '{file_name}'"
     elif isinstance(error, FileNotFoundError):
-        msg = language_manager.translate(
-            "error_handling.file_not_found",
-            file_name=file_name
-        )
+        msg = f"File not found: {file_name}"
     elif isinstance(error, IsADirectoryError):
-        msg = language_manager.translate(
-            "error_handling.expected_file_found_dir",
-            file_name=file_name
-        )
+        msg = f"Expected a file but found a directory: {file_name}"
     elif isinstance(error, OSError) and hasattr(error, 'winerror'):
         # Windows-specific error handling
         if error.winerror == 32:  # File in use
-            msg = language_manager.translate(
-                "error_handling.file_in_use",
-                operation=operation,
-                file_name=file_name
-            )
+            msg = f"Cannot {operation} '{file_name}': The file is in use by another process"
         else:
-            msg = language_manager.translate(
-                "error_handling.file_operation_error",
-                operation=operation,
-                file_name=file_name,
-                error=str(error)
-            )
+            msg = f"Error {operation} '{file_name}': {str(error)}"
     else:
         msg = language_manager.translate(
             "error_handling.file_operation_error",
@@ -163,26 +140,26 @@ def check_file_path(
         Tuple of (is_valid, error_message)
     """
     if not file_path or not isinstance(file_path, str) or not file_path.strip():
-        return False, language_manager.translate("error_handling.no_file_path")
+        return False, "No file path provided"
     
     if check_exists and not os.path.exists(file_path):
-        return False, language_manager.translate("error_handling.file_does_not_exist", file_path=file_path)
+        return False, f"File does not exist: {file_path}"
     
     if os.path.isdir(file_path):
-        return False, language_manager.translate("error_handling.path_is_directory", file_path=file_path)
+        return False, f"Path is a directory, not a file: {file_path}"
     
     if check_exists and check_readable and not os.access(file_path, os.R_OK):
-        return False, language_manager.translate("error_handling.file_not_readable", file_path=file_path)
+        return False, f"File is not readable: {file_path}"
     
     if check_writable:
         if os.path.exists(file_path):
             if not os.access(file_path, os.W_OK):
-                return False, language_manager.translate("error_handling.file_not_writable", file_path=file_path)
+                return False, f"File is not writable: {file_path}"
         else:
             # Check if the directory is writable
             dir_path = os.path.dirname(file_path) or '.'
             if not os.access(dir_path, os.W_OK):
-                return False, language_manager.translate("error_handling.directory_not_writable", dir_path=dir_path)
+                return False, f"Directory is not writable: {dir_path}"
     
     return True, ""
 
@@ -191,7 +168,7 @@ def show_warning(message: str, title: str = "Warning", parent=None) -> None:
     if QApplication.instance() is not None:
         QMessageBox.warning(
             parent,
-            language_manager.translate("error_handling.warning_title", title=title),
+            f"{title} - Warning" if title else "Warning",
             message,
             QMessageBox.StandardButton.Ok,
             QMessageBox.StandardButton.Ok
@@ -202,7 +179,7 @@ def show_info(message: str, title: str = "Information", parent=None) -> None:
     if QApplication.instance() is not None:
         QMessageBox.information(
             parent,
-            language_manager.translate("error_handling.info_title", title=title),
+            f"{title} - Information" if title else "Information",
             message,
             QMessageBox.StandardButton.Ok,
             QMessageBox.StandardButton.Ok
@@ -231,7 +208,7 @@ def confirm(
         
     return QMessageBox.question(
         parent,
-        language_manager.translate("error_handling.confirm_title", title=title),
+        f"{title} - Confirm" if title else "Confirm",
         message,
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         default_button

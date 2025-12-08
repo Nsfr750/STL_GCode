@@ -12,7 +12,6 @@ import mmap
 import struct
 import logging
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,15 +38,13 @@ class MemoryEfficientSTLProcessor:
     memory usage low, making it suitable for very large STL files.
     """
     
-    def __init__(self, file_path: Union[str, os.PathLike], chunk_size: int = 10000, 
-                 language_manager: Optional[LanguageManager] = None):
+    def __init__(self, file_path: Union[str, os.PathLike], chunk_size: int = 10000):
         """
         Initialize the STL processor.
         
         Args:
             file_path: Path to the STL file
             chunk_size: Number of triangles to process at once (default: 10,000)
-            language_manager: Optional LanguageManager for localization
         """
         self.file_path = Path(file_path)
         self.chunk_size = chunk_size
@@ -57,7 +54,6 @@ class MemoryEfficientSTLProcessor:
         self._is_binary = None
         self._current_position = 0
         self._progressive_chunk_size = max(1000, chunk_size // 10)  # Smaller chunks for progressive loading
-        self.language_manager = language_manager or LanguageManager()
         
     def __enter__(self):
         """Context manager entry."""
@@ -97,13 +93,7 @@ class MemoryEfficientSTLProcessor:
                 self._header = self._read_ascii_header()
             
             logger.info(f"Header read successfully: {self._header.num_triangles} triangles")
-            logger.info(
-                self.language_manager.translate(
-                    "stl_processor.file_opened",
-                    filename=self.file_path.name,
-                    num_triangles=self._header.num_triangles
-                )
-            )
+            logger.info(f"Opened STL file: {self.file_path.name} with {self._header.num_triangles} triangles")
             
         except Exception as e:
             logger.error(f"Error opening STL file: {e}", exc_info=True)
@@ -132,18 +122,18 @@ class MemoryEfficientSTLProcessor:
         # If we find a null byte in the first 100 bytes, it's likely binary
         if b'\x00' in start:
             logger.debug("Null byte detected in first 100 bytes - assuming binary format")
-            logger.debug(self.language_manager.translate("stl_processor.detection.binary_detected"))
+            logger.debug("Binary STL format detected")
             return True
             
         # If it starts with 'solid ' and has no null bytes, it's likely ASCII
         if start.startswith(b'solid '):
             logger.debug("File starts with 'solid ' and no null bytes - assuming ASCII format")
-            logger.debug(self.language_manager.translate("stl_processor.detection.ascii_detected"))
+            logger.debug("ASCII STL format detected")
             return False
             
         # Default to binary if we can't determine
         logger.debug("Could not determine format from first 100 bytes - defaulting to binary")
-        logger.debug(self.language_manager.translate("stl_processor.detection.default_to_binary"))
+        logger.debug("Defaulting to binary STL format")
         return True
         
     def _read_ascii_header(self) -> STLHeader:
@@ -158,26 +148,11 @@ class MemoryEfficientSTLProcessor:
         
         try:
             first_line_str = first_line.decode('ascii', errors='replace')
-            logger.debug(
-                self.language_manager.translate(
-                    "stl_processor.ascii_header.first_line",
-                    line=first_line_str
-                )
-            )
+            logger.debug(f"ASCII header first line: {first_line_str}")
         except Exception as e:
-            logger.debug(
-                self.language_manager.translate(
-                    "stl_processor.ascii_header.decode_error",
-                    error=str(e)
-                )
-            )
+            logger.debug(f"Error decoding ASCII header: {str(e)}")
             
-        logger.debug(
-            self.language_manager.translate(
-                "stl_processor.ascii_header.triangle_count",
-                count=num_triangles
-            )
-        )
+        logger.debug(f"Found {num_triangles} triangles in ASCII STL file")
         
         return STLHeader(comment=first_line, num_triangles=num_triangles)
         
@@ -193,36 +168,19 @@ class MemoryEfficientSTLProcessor:
         # Log header information
         try:
             comment_str = comment.decode('ascii', errors='replace').strip('\x00').strip()
-            logger.debug(
-                self.language_manager.translate(
-                    "stl_processor.binary_header.comment",
-                    comment=comment_str
-                )
-            )
+            if comment_str:
+                logger.debug(f"Binary STL comment: {comment_str}")
         except Exception as e:
-            logger.debug(
-                self.language_manager.translate(
-                    "stl_processor.binary_header.decode_error",
-                    error=str(e)
-                )
-            )
+            logger.debug(f"Error decoding binary header comment: {str(e)}")
         
-        logger.debug(
-            self.language_manager.translate(
-                "stl_processor.binary_header.triangle_count",
-                count=num_triangles
-            )
-        )
+        logger.debug(f"Found {num_triangles} triangles in binary STL header")
         
         # Verify the file size matches the header
         expected_size = 84 + num_triangles * 50  # 50 bytes per triangle
         if len(self._mmap) != expected_size:
             logger.warning(
-                self.language_manager.translate(
-                    "stl_processor.binary_header.size_mismatch",
-                    expected=expected_size,
-                    actual=len(self._mmap)
-                )
+                f"STL file size mismatch. Expected {expected_size} bytes but got {len(self._mmap)} bytes. "
+                "The file may be corrupted or incomplete."
             )
             
         return STLHeader(comment=comment, num_triangles=num_triangles)
@@ -285,9 +243,7 @@ class MemoryEfficientSTLProcessor:
         # Skip the 'solid' line
         line = self._mmap.readline()
         if not line.startswith(b'solid'):
-            raise ValueError(
-                self.language_manager.translate("stl_processor.error.invalid_ascii_stl")
-            )
+            raise ValueError("Invalid ASCII STL file: 'solid' keyword not found")
         
         triangle_count = 0
         
@@ -315,9 +271,7 @@ class MemoryEfficientSTLProcessor:
                 for _ in range(3):
                     vertex_line = self._mmap.readline()
                     if not vertex_line.startswith(b'vertex'):
-                        raise ValueError(
-                            self.language_manager.translate("stl_processor.error.expected_vertex")
-                        )
+                        raise ValueError("Expected 'vertex' in STL file, but found something else")
                     vertex = np.array(vertex_line.strip().split()[1:], dtype=np.float32)
                     vertices.append(vertex)
                 
@@ -337,21 +291,12 @@ class MemoryEfficientSTLProcessor:
                 
             except (ValueError, IndexError) as e:
                 logger.warning(
-                    self.language_manager.translate(
-                        "stl_processor.warning.triangle_parse_error",
-                        position=pos,
-                        error=str(e)
-                    )
+                    f"Error parsing triangle at position {pos}: {str(e)}. Attempting to recover..."
                 )
                 # Try to recover by finding the next 'facet' or 'endsolid'
                 self._mmap.seek(pos + 5)  # Skip past the current 'facet'
         
-        logger.info(
-            self.language_manager.translate(
-                "stl_processor.ascii_processing_complete",
-                count=triangle_count
-            )
-        )
+        logger.info(f"Successfully processed {triangle_count} triangles from ASCII STL file")
 
     def _iter_binary_triangles(self) -> Iterator[STLTriangle]:
         """Iterate over triangles in a binary STL file."""
@@ -372,11 +317,8 @@ class MemoryEfficientSTLProcessor:
             data = self._mmap.read(triangle_size)
             if len(data) < triangle_size:
                 logger.warning(
-                    self.language_manager.translate(
-                        "stl_processor.warning.incomplete_triangle",
-                        expected=triangle_size,
-                        actual=len(data)
-                    )
+                    f"Incomplete triangle data. Expected {triangle_size} bytes but got {len(data)}. "
+                    "The file may be corrupted or incomplete."
                 )
                 break
                 
@@ -387,27 +329,16 @@ class MemoryEfficientSTLProcessor:
             
             if logger.isEnabledFor(logging.DEBUG):
                 logger.debug(
-                    self.language_manager.translate(
-                        "stl_processor.debug.triangle_info",
-                        index=triangle_count + 1,
-                        normal=normal,
-                        vertex1=vertices[0],
-                        vertex2=vertices[1],
-                        vertex3=vertices[2],
-                        attributes=attributes
-                    )
+                    f"Triangle {triangle_count + 1}: normal={normal}, "
+                    f"vertices=[{vertices[0]}, {vertices[1]}, {vertices[2]}], "
+                    f"attributes={attributes}"
                 )
             
             triangle_count += 1
             
             yield STLTriangle(normal=normal, vertices=vertices, attributes=attributes)
             
-        logger.info(
-            self.language_manager.translate(
-                "stl_processor.binary_processing_complete",
-                count=triangle_count
-            )
-        )
+        logger.info(f"Successfully processed {triangle_count} triangles from binary STL file")
 
     def iter_chunks(self, chunk_size: Optional[int] = None) -> Iterator[List[STLTriangle]]:
         """
@@ -534,19 +465,17 @@ class MemoryEfficientSTLProcessor:
         }
 
 
-def load_stl(file_path: Union[str, os.PathLike], chunk_size: int = 10000, 
-            language_manager: Optional[LanguageManager] = None) -> MemoryEfficientSTLProcessor:
+def load_stl(file_path: Union[str, os.PathLike], chunk_size: int = 10000) -> MemoryEfficientSTLProcessor:
     """
     Convenience function to create and open an STL processor.
     
     Args:
         file_path: Path to the STL file
         chunk_size: Number of triangles to process at once (default: 10,000)
-        language_manager: Optional LanguageManager for localization
         
     Returns:
         An initialized and opened MemoryEfficientSTLProcessor
     """
-    processor = MemoryEfficientSTLProcessor(file_path, chunk_size, language_manager)
+    processor = MemoryEfficientSTLProcessor(file_path, chunk_size)
     processor.open()
     return processor

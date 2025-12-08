@@ -137,8 +137,9 @@ class SponsorDialog(QDialog):
 
         # Monero
         monero_address = "47Jc6MC47WJVFhiQFYwHyBNQP5BEsjUPG6tc8R37FwcTY8K5Y3LvFzveSXoGiaDQSxDrnCUBJ5WBj6Fgmsfix8VPD4w3gXF"
+        monero_label = "XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR "
         self.monero_label = QLabel()
-        monero_address_label = QLabel(monero_address)
+        monero_address_label = QLabel(monero_label)
         monero_address_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )

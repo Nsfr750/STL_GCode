@@ -3,7 +3,7 @@ UI styling and layout management for STL to GCode Converter using PyQt6.
 """
 
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
+# Language manager removed - using hardcoded English strings
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QStatusBar,
@@ -15,50 +15,33 @@ from PyQt6.QtGui import QPalette, QColor, QFont, QIcon
 from PyQt6.Qsci import QsciScintilla, QsciLexerCustom, QsciLexerPython
 
 class UI:
-    """UI styling and widget management class for PyQt6."""
+    """UI helper class for STL to GCode Converter."""
     
-    def __init__(self, parent=None, language_manager: LanguageManager = None):
+    def __init__(self, parent=None):
         """
-        Initialize the UI manager with the given parent widget and language manager.
+        Initialize the UI manager with the given parent widget.
         
         Args:
             parent: Parent widget
-            language_manager: Instance of LanguageManager for localization
         """
         self.parent = parent
-        self.language_manager = language_manager or LanguageManager()
         self._setup_styles()
     
     def tr(self, key: str, default: str = None, **kwargs) -> str:
         """
-        Translate a string using the language manager.
+        Return the key as is (English only mode).
         
         Args:
-            key: Translation key
-            default: Default text if key not found
-            **kwargs: Format arguments for the translated string
+            key: The text to return
+            default: Default text if key is empty
+            **kwargs: Ignored in English-only mode
             
         Returns:
-            str: Translated string or original key if not found
+            str: The input key or default text
         """
-        if not key:
-            return ""
-        
-        # If no language manager, return the default or key
-        if not self.language_manager:
-            return default or key
-            
-        # Try to get translation
-        translated = self.language_manager.get_translation(key, default=default or key)
-        
-        # Format with kwargs if any
-        if kwargs and isinstance(translated, str):
-            try:
-                return translated.format(**kwargs)
-            except (KeyError, ValueError):
-                return translated
-                
-        return translated
+        if not key and default:
+            return default
+        return key or ""
     
     def _setup_styles(self):
         """Configure application styles using QSS (Qt Style Sheets)."""

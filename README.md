@@ -28,7 +28,6 @@ A powerful Python application for converting STL files to G-code, designed for 3
 - Built-in markdown documentation viewer
 - Accessible via Help menu or F1 key
 - Support for multiple documentation files
-- Multi-language support
 
 ### 🛠️ Advanced Features
 

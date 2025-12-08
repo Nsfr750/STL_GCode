@@ -8,10 +8,7 @@ import os
 import logging
 from scripts.logger import get_logger
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection
-from scripts.language_manager import LanguageManager
-
-# Create a global language manager instance
-language_manager = LanguageManager()
+# Language manager removed - using hardcoded English strings
 
 # Set up logging
 logger = get_logger(__name__)
@@ -21,19 +18,16 @@ class STLVisualizer:
     A class to handle visualization of STL files and infill patterns using matplotlib.
     """
     
-    def __init__(self, ax, canvas, language_manager=language_manager):
+    def __init__(self, ax, canvas):
         """
         Initialize the STL visualizer.
         
         Args:
             ax: Matplotlib 3D axis object
             canvas: Matplotlib canvas for redrawing
-            language_manager: Optional LanguageManager instance for translations (defaults to global instance)
         """
         self.ax = ax
         self.canvas = canvas
-        self.language_manager = language_manager
-        self.translate = self.language_manager.translate
         
         self.vertices = np.zeros((0, 3), dtype=np.float32)
         self.faces = np.zeros((0, 3), dtype=np.uint32)
@@ -57,9 +51,9 @@ class STLVisualizer:
     def _setup_axes(self):
         """Set up the 3D axes with proper labels and grid."""
         self.ax.clear()
-        self.ax.set_xlabel(self.translate('stl_view.axes.x_label'))
-        self.ax.set_ylabel(self.translate('stl_view.axes.y_label'))
-        self.ax.set_zlabel(self.translate('stl_view.axes.z_label'))
+        self.ax.set_xlabel('X')
+        self.ax.set_ylabel('Y')
+        self.ax.set_zlabel('Z')
         self.ax.grid(True, alpha=0.5)
         self.ax.xaxis.pane.fill = False
         self.ax.yaxis.pane.fill = False
@@ -350,14 +344,7 @@ class STLVisualizer:
         """
         if self.mesh is not None:
             self.mesh.set_edgecolor(self.edge_color if show else 'none')
-            try:
-                self.canvas.draw_idle()
-            except Exception as e:
-                logger.warning(f"Error updating wireframe: {str(e)}")
-    
-    def _show_error(self, message):
-        """Display an error message in the plot area."""
-        self._show_message(message, 'red')
+            self.canvas.draw_idle()
     
     def _show_message(self, message, color='black'):
         """
@@ -383,3 +370,27 @@ class STLVisualizer:
             self.canvas.draw_idle()
         except Exception as e:
             logger.error(f"Error displaying message: {str(e)}", exc_info=True)
+    
+    def _show_error(self, message):
+        """
+        Display an error message in the plot area.
+        
+        Args:
+            message: The error message to display
+        """
+        self._show_message(message, color='red')
+    
+    def translate(self, key, default=None):
+        """
+        Return the key as is (English only mode).
+        
+        Args:
+            key: The text to return
+            default: Default text if key is empty
+            
+        Returns:
+            str: The input key or default text
+        """
+        if not key and default:
+            return default
+        return key or ""

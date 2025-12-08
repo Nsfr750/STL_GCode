@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Dict, Any, Optional
 
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
                            QSpinBox, QDoubleSpinBox, QCheckBox, QDialogButtonBox,
                            QTabWidget, QGroupBox, QFormLayout, QPlainTextEdit, QWidget, QComboBox,
@@ -86,22 +85,14 @@ class SettingsDialog(QDialog):
     
     settings_changed = pyqtSignal(dict)
     
-    def __init__(self, settings: Optional[Dict[str, Any]] = None, parent=None, language_manager: Optional[LanguageManager] = None):
+    def __init__(self, settings: Optional[Dict[str, Any]] = None, parent=None):
         """Initialize the settings dialog.
         
         Args:
             settings: Optional initial settings (dict or QSettings)
             parent: Parent widget
-            language_manager: Language manager for translations
         """
         super().__init__(parent)
-        
-        # Initialize language manager
-        self.lang_manager = language_manager or LanguageManager()
-        
-        # Connect language changed signal
-        if self.lang_manager:
-            self.lang_manager.language_changed.connect(self.retranslate_ui)
         
         self.setMinimumWidth(600)
         
@@ -165,35 +156,29 @@ class SettingsDialog(QDialog):
         self._load_settings()
         self.retranslate_ui()
     
-    def translate(self, key, **kwargs):
-        """Helper method to get translated text."""
-        if hasattr(self, "lang_manager") and self.lang_manager:
-            return self.lang_manager.translate(key, **kwargs)
-        return key  # Fallback to key if no translation available
-    
     def retranslate_ui(self):
-        """Retranslate the UI elements."""
-        self.setWindowTitle(self.translate("settings_dialog.title"))
+        """Update UI elements with English text."""
+        self.setWindowTitle("Settings")
         
-        # Tab names
-        self.tab_widget.setTabText(0, self.translate("settings_dialog.tabs.general"))
-        self.tab_widget.setTabText(1, self.translate("settings_dialog.tabs.path_optimization"))
-        self.tab_widget.setTabText(2, self.translate("settings_dialog.tabs.infill"))
-        self.tab_widget.setTabText(3, self.translate("settings_dialog.tabs.advanced"))
+        # Update tab names
+        if hasattr(self, 'tab_widget'):
+            self.tab_widget.setTabText(0, "General")
+            self.tab_widget.setTabText(1, "Path Optimization")
+            self.tab_widget.setTabText(2, "Infill")
+            self.tab_widget.setTabText(3, "Advanced")
         
-        # Group box titles
-        self.general_group.setTitle(self.translate("settings_dialog.general.title"))
-        self.path_optimization_group.setTitle(self.translate("settings_dialog.path_optimization.title"))
-        self.infill_group.setTitle(self.translate("settings_dialog.infill.title"))
-        self.advanced_group.setTitle(self.translate("settings_dialog.advanced.title"))
-        self.gcode_group.setTitle(self.translate("settings_dialog.gcode.title"))
+        # Update group box titles
+        self.general_group.setTitle("General Settings")
+        self.path_optimization_group.setTitle("Path Optimization")
+        self.infill_group.setTitle("Infill Settings")
+        self.advanced_group.setTitle("Advanced Settings")
+        self.gcode_group.setTitle("G-code Settings")
         
-        # Button box
-        self.button_box.button(QDialogButtonBox.StandardButton.Ok).setText(self.translate("common.buttons.ok"))
-        self.button_box.button(QDialogButtonBox.StandardButton.Cancel).setText(self.translate("common.buttons.cancel"))
-        self.button_box.button(QDialogButtonBox.StandardButton.Apply).setText(self.translate("common.buttons.apply"))
-        self.button_box.button(QDialogButtonBox.StandardButton.RestoreDefaults).setText(
-            self.translate("common.buttons.restore_defaults"))
+        # Update button box
+        self.button_box.button(QDialogButtonBox.StandardButton.Ok).setText("OK")
+        self.button_box.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancel")
+        self.button_box.button(QDialogButtonBox.StandardButton.Apply).setText("Apply")
+        self.button_box.button(QDialogButtonBox.StandardButton.Reset).setText("Reset")
     
     def _create_widgets(self):
         """Create the dialog widgets."""
@@ -211,14 +196,14 @@ class SettingsDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok |
             QDialogButtonBox.StandardButton.Cancel |
             QDialogButtonBox.StandardButton.Apply |
-            QDialogButtonBox.StandardButton.RestoreDefaults
+            QDialogButtonBox.StandardButton.Reset
         )
         
         # Connect signals
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
         self.button_box.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
-        self.button_box.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(self.reset_to_defaults)
+        self.button_box.button(QDialogButtonBox.StandardButton.Reset).clicked.connect(self.reset_to_defaults)
     
     def _create_general_tab(self):
         """Create the General tab."""
@@ -234,24 +219,24 @@ class SettingsDialog(QDialog):
         self.layer_height_spin.setRange(0.05, 1.0)
         self.layer_height_spin.setSingleStep(0.05)
         self.layer_height_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.general.layer_height")), self.layer_height_spin)
+        form_layout.addRow(QLabel("Layer Height:"), self.layer_height_spin)
         
         # Print speed
         self.print_speed_spin = QSpinBox()
         self.print_speed_spin.setRange(1, 300)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.general.print_speed")), self.print_speed_spin)
+        form_layout.addRow(QLabel("Print Speed:"), self.print_speed_spin)
         
         # Travel speed
         self.travel_speed_spin = QSpinBox()
         self.travel_speed_spin.setRange(1, 500)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.general.travel_speed")), self.travel_speed_spin)
+        form_layout.addRow(QLabel("Travel Speed:"), self.travel_speed_spin)
         
         # Retraction length
         self.retraction_length_spin = QDoubleSpinBox()
         self.retraction_length_spin.setRange(0, 20)
         self.retraction_length_spin.setSingleStep(0.5)
         self.retraction_length_spin.setDecimals(1)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.general.retraction_length")), self.retraction_length_spin)
+        form_layout.addRow(QLabel("Retraction Length:"), self.retraction_length_spin)
         
         self.general_group.setLayout(form_layout)
         layout.addWidget(self.general_group)
@@ -269,36 +254,37 @@ class SettingsDialog(QDialog):
         form_layout = QFormLayout()
         
         # Enable path optimization
-        self.enable_path_optimization_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.enable")), self.enable_path_optimization_cb)
+        self.enable_path_optimization_cb = QCheckBox("Enable Path Optimization")
+        form_layout.addRow(self.enable_path_optimization_cb)
         
         # Enable arc detection
-        self.enable_arc_detection_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.enable_arcs")), self.enable_arc_detection_cb)
+        self.enable_arc_detection_cb = QCheckBox("Enable Arc Detection")
+        form_layout.addRow(self.enable_arc_detection_cb)
         
         # Arc tolerance
         self.arc_tolerance_spin = QDoubleSpinBox()
         self.arc_tolerance_spin.setRange(0.01, 1.0)
         self.arc_tolerance_spin.setSingleStep(0.01)
         self.arc_tolerance_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.arc_tolerance")), self.arc_tolerance_spin)
+        self.arc_tolerance_spin.setSuffix(" mm")
+        form_layout.addRow(QLabel("Arc Tolerance:"), self.arc_tolerance_spin)
         
         # Min arc segments
         self.min_arc_segments_spin = QSpinBox()
         self.min_arc_segments_spin.setRange(3, 100)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.min_arc_segments")), self.min_arc_segments_spin)
+        form_layout.addRow(QLabel("Minimum Arc Segments:"), self.min_arc_segments_spin)
         
         # Remove redundant moves
-        self.remove_redundant_moves_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.remove_redundant")), self.remove_redundant_moves_cb)
+        self.remove_redundant_moves_cb = QCheckBox("Remove Redundant Moves")
+        form_layout.addRow(self.remove_redundant_moves_cb)
         
         # Combine coincident moves
-        self.combine_coincident_moves_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.combine_coincident")), self.combine_coincident_moves_cb)
+        self.combine_coincident_moves_cb = QCheckBox("Combine Coincident Moves")
+        form_layout.addRow(self.combine_coincident_moves_cb)
         
         # Optimize travel moves
-        self.optimize_travel_moves_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.path_optimization.optimize_travel")), self.optimize_travel_moves_cb)
+        self.optimize_travel_moves_cb = QCheckBox("Optimize Travel Moves")
+        form_layout.addRow(self.optimize_travel_moves_cb)
         
         self.path_optimization_group.setLayout(form_layout)
         layout.addWidget(self.path_optimization_group)
@@ -317,37 +303,37 @@ class SettingsDialog(QDialog):
         
         # Infill density
         self.infill_density_spin = QDoubleSpinBox()
-        self.infill_density_spin.setRange(0, 1)
-        self.infill_density_spin.setSingleStep(0.05)
-        self.infill_density_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.infill.density")), self.infill_density_spin)
+        self.infill_density_spin.setRange(0, 100)
+        self.infill_density_spin.setSuffix("%")
+        form_layout.addRow(QLabel("Infill Density:"), self.infill_density_spin)
         
         # Infill pattern
         self.infill_pattern_combo = QComboBox()
         self.infill_pattern_combo.addItems([
-            self.translate("settings_dialog.infill.patterns.grid"),
-            self.translate("settings_dialog.infill.patterns.lines"),
-            self.translate("settings_dialog.infill.patterns.triangles"),
-            self.translate("settings_dialog.infill.patterns.trihexagon"),
-            self.translate("settings_dialog.infill.patterns.cubic")
+            "Grid",
+            "Lines",
+            "Triangles",
+            "Tri-Hexagon",
+            "Cubic"
         ])
-        form_layout.addRow(QLabel(self.translate("settings_dialog.infill.pattern")), self.infill_pattern_combo)
+        form_layout.addRow(QLabel("Infill Pattern:"), self.infill_pattern_combo)
         
         # Infill angle
         self.infill_angle_spin = QSpinBox()
-        self.infill_angle_spin.setRange(0, 359)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.infill.angle")), self.infill_angle_spin)
+        self.infill_angle_spin.setRange(0, 180)
+        self.infill_angle_spin.setSuffix("°")
+        form_layout.addRow(QLabel("Infill Angle:"), self.infill_angle_spin)
         
         # Enable optimized infill
-        self.enable_optimized_infill_cb = QCheckBox()
-        form_layout.addRow(QLabel(self.translate("settings_dialog.infill.enable_optimized")), self.enable_optimized_infill_cb)
+        self.enable_optimized_infill_cb = QCheckBox("Enable Optimized Infill")
+        form_layout.addRow(self.enable_optimized_infill_cb)
         
         # Infill resolution
         self.infill_resolution_spin = QDoubleSpinBox()
-        self.infill_resolution_spin.setRange(0.1, 5.0)
+        self.infill_resolution_spin.setRange(0.1, 10.0)
         self.infill_resolution_spin.setSingleStep(0.1)
-        self.infill_resolution_spin.setDecimals(1)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.infill.resolution")), self.infill_resolution_spin)
+        self.infill_resolution_spin.setSuffix(" mm")
+        form_layout.addRow(QLabel("Infill Resolution:"), self.infill_resolution_spin)
         
         self.infill_group.setLayout(form_layout)
         layout.addWidget(self.infill_group)
@@ -369,65 +355,65 @@ class SettingsDialog(QDialog):
         self.extrusion_width_spin.setRange(0.1, 2.0)
         self.extrusion_width_spin.setSingleStep(0.05)
         self.extrusion_width_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.extrusion_width")), self.extrusion_width_spin)
+        form_layout.addRow(QLabel("Extrusion Width:"), self.extrusion_width_spin)
         
         # Filament diameter
         self.filament_diameter_spin = QDoubleSpinBox()
         self.filament_diameter_spin.setRange(1.0, 3.0)
         self.filament_diameter_spin.setSingleStep(0.05)
         self.filament_diameter_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.filament_diameter")), self.filament_diameter_spin)
+        form_layout.addRow(QLabel("Filament Diameter:"), self.filament_diameter_spin)
         
         # First layer height
         self.first_layer_height_spin = QDoubleSpinBox()
         self.first_layer_height_spin.setRange(0.05, 1.0)
         self.first_layer_height_spin.setSingleStep(0.05)
         self.first_layer_height_spin.setDecimals(2)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.first_layer_height")), self.first_layer_height_spin)
+        form_layout.addRow(QLabel("First Layer Height:"), self.first_layer_height_spin)
         
         # First layer speed
         self.first_layer_speed_spin = QSpinBox()
         self.first_layer_speed_spin.setRange(1, 300)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.first_layer_speed")), self.first_layer_speed_spin)
+        form_layout.addRow(QLabel("First Layer Speed:"), self.first_layer_speed_spin)
         
         # Z-hop
         self.z_hop_spin = QDoubleSpinBox()
         self.z_hop_spin.setRange(0, 10.0)
         self.z_hop_spin.setSingleStep(0.1)
         self.z_hop_spin.setDecimals(1)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.z_hop")), self.z_hop_spin)
+        form_layout.addRow(QLabel("Z-Hop:"), self.z_hop_spin)
         
         # Skirt line count
         self.skirt_line_count_spin = QSpinBox()
         self.skirt_line_count_spin.setRange(0, 10)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.skirt_line_count")), self.skirt_line_count_spin)
+        form_layout.addRow(QLabel("Skirt Line Count:"), self.skirt_line_count_spin)
         
         # Skirt distance
         self.skirt_distance_spin = QDoubleSpinBox()
         self.skirt_distance_spin.setRange(0, 20.0)
         self.skirt_distance_spin.setSingleStep(0.5)
         self.skirt_distance_spin.setDecimals(1)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.skirt_distance")), self.skirt_distance_spin)
+        form_layout.addRow(QLabel("Skirt Distance:"), self.skirt_distance_spin)
         
         # Temperature
         self.temperature_spin = QSpinBox()
         self.temperature_spin.setRange(0, 400)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.temperature")), self.temperature_spin)
+        form_layout.addRow(QLabel("Temperature:"), self.temperature_spin)
         
         # Bed temperature
         self.bed_temperature_spin = QSpinBox()
         self.bed_temperature_spin.setRange(0, 200)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.bed_temperature")), self.bed_temperature_spin)
+        form_layout.addRow(QLabel("Bed Temperature:"), self.bed_temperature_spin)
         
         # Fan speed
         self.fan_speed_spin = QSpinBox()
         self.fan_speed_spin.setRange(0, 100)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.fan_speed")), self.fan_speed_spin)
+        form_layout.addRow(QLabel("Fan Speed:"), self.fan_speed_spin)
         
         # Fan layer
         self.fan_layer_spin = QSpinBox()
         self.fan_layer_spin.setRange(0, 20)
-        form_layout.addRow(QLabel(self.translate("settings_dialog.advanced.fan_layer")), self.fan_layer_spin)
+        form_layout.addRow(QLabel("Fan Layer:"), self.fan_layer_spin)
         
         self.advanced_group.setLayout(form_layout)
         
@@ -437,14 +423,14 @@ class SettingsDialog(QDialog):
         
         # Start G-code
         self.start_gcode_edit = QPlainTextEdit()
-        self.start_gcode_edit.setPlaceholderText(self.translate("settings_dialog.gcode.start_placeholder"))
-        gcode_layout.addWidget(QLabel(self.translate("settings_dialog.gcode.start")))
+        self.start_gcode_edit.setPlaceholderText("Enter start G-code here")
+        gcode_layout.addWidget(QLabel("Start G-code:"))
         gcode_layout.addWidget(self.start_gcode_edit)
         
         # End G-code
         self.end_gcode_edit = QPlainTextEdit()
-        self.end_gcode_edit.setPlaceholderText(self.translate("settings_dialog.gcode.end_placeholder"))
-        gcode_layout.addWidget(QLabel(self.translate("settings_dialog.gcode.end")))
+        self.end_gcode_edit.setPlaceholderText("Enter end G-code here")
+        gcode_layout.addWidget(QLabel("End G-code:"))
         gcode_layout.addWidget(self.end_gcode_edit)
         
         self.gcode_group.setLayout(gcode_layout)
@@ -561,6 +547,12 @@ class SettingsDialog(QDialog):
         """Handle dialog accept."""
         if self._save_settings():
             super().accept()
+        else:
+            QMessageBox.warning(
+                self,
+                "Save Failed",
+                "Failed to save settings. Please check the log for details."
+            )
     
     def apply(self):
         """Apply the current settings."""
@@ -572,8 +564,8 @@ class SettingsDialog(QDialog):
         """Reset settings to default values."""
         reply = QMessageBox.question(
             self,
-            self.translate("settings_dialog.reset_title"),
-            self.translate("settings_dialog.reset_confirm"),
+            "Reset to Defaults",
+            "Are you sure you want to reset all settings to their default values?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
         )
@@ -581,8 +573,7 @@ class SettingsDialog(QDialog):
         if reply == QMessageBox.StandardButton.Yes:
             self.settings = self.default_settings.copy()
             self._load_settings()
-            self._save_settings()
-            self.settings_changed.emit(self.settings)
+            self.apply()
     
     def _save_settings(self):
         """Save current settings to the config file.

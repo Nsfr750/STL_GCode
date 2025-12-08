@@ -6,11 +6,6 @@ import json
 import os
 from pathlib import Path
 from scripts.logger import get_logger
-from scripts.language_manager import LanguageManager
-
-# Initialize language manager
-language_manager = LanguageManager()
-
 # Configure logging
 logger = get_logger(__name__)
 
@@ -30,8 +25,8 @@ DEFAULT_CONFIG = {
 
 class Config:
     def __init__(self):
-        # Store config in user's home directory under .stl_to_gcode
-        self.config_dir = Path.home() / '.stl_to_gcode'
+        # Store config in user's home directory under .stl_gcode
+        self.config_dir = Path.home() / '.stl_gcode'
         self.config_file = self.config_dir / 'config.json'
         self.config = self._load_config()
 
@@ -53,7 +48,7 @@ class Config:
                 return DEFAULT_CONFIG.copy()
                 
         except Exception as e:
-            error_msg = language_manager.translate("config.error_loading", error=str(e))
+            error_msg = f"Error loading configuration: {str(e)}"
             logger.error(error_msg)
             return DEFAULT_CONFIG.copy()
     
@@ -74,7 +69,7 @@ class Config:
                 json.dump(self.config, f, indent=4)
             return True
         except Exception as e:
-            error_msg = language_manager.translate("config.error_saving", error=str(e))
+            error_msg = f"Error saving configuration: {str(e)}"
             logger.error(error_msg)
             return False
     
