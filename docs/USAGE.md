@@ -203,7 +203,7 @@ G29 ; Auto bed leveling
 
 ### How do I report a bug?
 
-> Please open an issue on [GitHub](https://github.com/Nsfr750/STL_to_G-Code/issues) with detailed steps to reproduce the problem.
+> Please open an issue on [GitHub](https://github.com/Nsfr750/STL_GCode/issues) with detailed steps to reproduce the problem.
 
 ### Is there a command-line interface?
 
@@ -214,9 +214,4 @@ G29 ; Auto bed leveling
 ## Additional Resources
 
 - [API Documentation](api.md)
-- [GitHub Repository](https://github.com/Nsfr750/STL_to_G-Code)
-
-## Need Help?
-
-- **Email**: [nsfr750@yandex.com](mailto:nsfr750@yandex.com)
-- **Discord**: [Join our server](https://discord.gg/BvvkUEP9)
+- [GitHub Repository](https://github.com/Nsfr750/STL_GCode)

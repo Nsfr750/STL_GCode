@@ -42,8 +42,8 @@ pip install stl-to-gcode
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Nsfr750/STL_to_G-Code.git
-   cd STL_to_G-Code
+   git clone https://github.com/Nsfr750/STL_GCode.git
+   cd STL_GCode
    ```
 
 2. Create and activate a virtual environment:
@@ -65,6 +65,7 @@ pip install stl-to-gcode
 ## 🏃 Quick Start
 
 1. Launch the application:
+
    ```bash
    python main.py
    ```
@@ -99,15 +100,11 @@ This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) fi
 
 ## Support
 
-- **Documentation**: [GitHub Wiki](https://github.com/Nsfr750/STL_to_G-Code/wiki)
-- **Issues**: [GitHub Issues](https://github.com/Nsfr750/STL_to_G-Code/issues)
-- **Discord**: [Join our community](https://discord.gg/BvvkUEP9)
+- **Documentation**: [GitHub Wiki](https://github.com/Nsfr750/STL_GCode/wiki)
+- **Issues**: [GitHub Issues](https://github.com/Nsfr750/STL_GCode/issues)
 
 ---
 
 <div align="center">
-  Made with ❤️ by <a href="https://github.com/Nsfr750">Nsfr750</a>
-  <br>
-  <a href="https://www.patreon.com/Nsfr750">Support on Patreon</a> | 
-  <a href="https://paypal.me/3dmega">Donate via PayPal</a>
+  Made with ❤️ by <a href="https://github.com/Nsfr750">Nsfr750</a><br><a href="https://paypal.me/3dmega">Donate via PayPal</a>
 </div>

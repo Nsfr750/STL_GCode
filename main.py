@@ -1028,18 +1028,18 @@ class STLToGCodeApp(QMainWindow):
             QMessageBox.critical(self, "Error", error_msg)
     
     def show_documentation(self):
-        """Open the application's documentation in the markdown viewer."""
+        """Open the application's documentation in the default web browser."""
         try:
-            from scripts.markdown_viewer import show_documentation as show_markdown_docs
-            show_markdown_docs(self)  # Pass self as parent
-            logger.info("Opened documentation in markdown viewer")
+            import webbrowser
+            webbrowser.open("https://github.com/Nsfr750/STL_GCode/wiki")
+            logger.info("Opened documentation in web browser")
         except Exception as e:
             error_msg = f"Failed to open documentation: {str(e)}"
             logger.error(error_msg, exc_info=True)
             QMessageBox.critical(
                 self, 
                 "Documentation Error",
-                f"Could not open documentation. Please check the 'docs' directory.\n\nError: {str(e)}"
+                f"Could not open documentation in web browser.\n\nError: {str(e)}"
             )
 
     def generate_gcode(self):
