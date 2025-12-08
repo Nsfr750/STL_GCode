@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2025-12-08
+
+### Added
+- **Build & Distribution**
+  - Added Nuitka compilation support for creating standalone executables
+  - Created NSIS installer script for Windows distribution
+  - Added automatic dependency management in build process
+  - Implemented version management in build scripts
+
+### Changed
+- **Build System**
+  - Updated build process to include all required assets and translations
+  - Improved Windows compatibility with proper console handling
+  - Enhanced build script with better error handling and logging
+
+### Fixed
+- **Dependencies**
+  - Resolved matplotlib and PIL compatibility issues
+  - Fixed Windows console handling in compiled executables
+  - Addressed path resolution issues in compiled version
+
 ## [2.1.0-beta] - 2025-07-24
 
 ### Added
