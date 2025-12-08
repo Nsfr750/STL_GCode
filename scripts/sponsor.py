@@ -39,6 +39,16 @@ class SponsorDialog(QDialog):
         # Initialize UI
         self.setup_ui()
 
+    def copy_monero_address(self):
+        """Copy Monero address to clipboard and show feedback."""
+        clipboard = QApplication.clipboard()
+        clipboard.setText(self.monero_address)
+        
+        # Show feedback
+        original_text = self.copy_btn.text()
+        self.copy_btn.setText("Copied!")
+        QTimer.singleShot(2000, lambda: self.copy_btn.setText(original_text))
+    
     def setup_ui(self):
         """Initialize the UI components."""
         layout = QVBoxLayout(self)
@@ -88,15 +98,46 @@ class SponsorDialog(QDialog):
             )
         )
 
-        # PayPal
-        self.paypal_label = QLabel()
-        self.paypal_label.setOpenExternalLinks(True)
-        self.paypal_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # PayPal button
+        self.paypal_btn = QPushButton("Donate with PayPal")
+        self.paypal_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.paypal_btn.setStyleSheet(
+            """
+            QPushButton {
+                background-color: #0070ba;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                padding: 8px 16px;
+                font-weight: bold;
+                margin-top: 10px;
+            }
+            QPushButton:hover {
+                background-color: #005ea6;
+            }
+            QPushButton:pressed {
+                background-color: #004c8c;
+            }
+        """
+        )
+        self.paypal_btn.clicked.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl("https://www.paypal.me/3dmega")
+            )
+        )
 
         # Monero
         monero_address = "47Jc6MC47WJVFhiQFYwHyBNQP5BEsjUPG6tc8R37FwcTY8K5Y3LvFzveSXoGiaDQSxDrnCUBJ5WBj6Fgmsfix8VPD4w3gXF"
         monero_label = "XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR XMR "
         self.monero_label = QLabel("Monero (XMR):")
+        
+        # Create a container for the address and copy button
+        address_container = QWidget()
+        address_layout = QHBoxLayout(address_container)
+        address_layout.setContentsMargins(0, 0, 0, 0)
+        address_layout.setSpacing(5)
+        
+        # Monero address label
         monero_address_label = QLabel(monero_label)
         monero_address_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -110,9 +151,38 @@ class SponsorDialog(QDialog):
                 border-radius: 3px;
                 border: 1px solid #444;
                 color: #f0f0f0;
+                min-width: 200px;
             }
         """
         )
+        
+        # Copy button
+        self.copy_btn = QPushButton("Copy")
+        self.copy_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.copy_btn.setStyleSheet(
+            """
+            QPushButton {
+                background-color: #4a4a4a;
+                color: #f0f0f0;
+                border: 1px solid #666;
+                border-radius: 3px;
+                padding: 5px 10px;
+                min-width: 60px;
+            }
+            QPushButton:hover {
+                background-color: #5a5a5a;
+            }
+            QPushButton:pressed {
+                background-color: #3a3a3a;
+            }
+        """
+        )
+        self.copy_btn.clicked.connect(self.copy_monero_address)
+        
+        # Add widgets to the address container
+        address_layout.addWidget(monero_address_label, 1)
+        address_layout.addWidget(self.copy_btn)
+        address_layout.setStretch(0, 1)
 
         # Generate QR Code
         try:
@@ -176,9 +246,9 @@ class SponsorDialog(QDialog):
             QLabel("<h3>Ways to Support</h3>"), 0, 0, 1, 2
         )
         grid.addWidget(self.github_btn, 1, 0, 1, 2)
-        grid.addWidget(self.paypal_label, 2, 0, 1, 2)
+        grid.addWidget(self.paypal_btn, 2, 0, 1, 2)
         grid.addWidget(self.monero_label, 3, 0, 1, 2)
-        grid.addWidget(monero_address_label, 4, 0, 1, 2)
+        grid.addWidget(address_container, 4, 0, 1, 2)
 
         # Add QR code to the grid if it was created
         if hasattr(self, "qr_label") and self.qr_label is not None:

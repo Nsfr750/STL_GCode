@@ -1313,7 +1313,11 @@ class STLToGCodeApp(QMainWindow):
                     del self.update_checker
             
             # Create the update checker as an instance variable to maintain signal connections
-            self.update_checker = UpdateChecker(current_version=__version__)
+            self.update_checker = UpdateChecker(
+                current_version=__version__,
+                repo_owner="Nsfr750",
+                repo_name="STL_GCode"
+            )
             
             # Connect signals after defining the handlers
             self.update_checker.update_available.connect(on_update_available)
@@ -1965,16 +1969,22 @@ class STLToGCodeApp(QMainWindow):
         if hasattr(self, 'view_gcode_action'):
             self.view_gcode_action.setEnabled(has_gcode)
 
-# Run the application
-if __name__ == "__main__":
+def main():
+    """Main entry point for the application."""
     app = QApplication(sys.argv)
     
-    # Set application style
-    app.setStyle('Fusion')
+    # Set application stylesheet for a modern look
+    app.setStyle("Fusion")
     
     # Create and show the main window
     window = STLToGCodeApp()
     window.show()
     
-    # Start the event loop
-    sys.exit(app.exec())
+    # Check for updates on startup
+    window.check_updates(force_check=False)
+    
+    return app.exec()
+
+# Run the application
+if __name__ == "__main__":
+    sys.exit(main())

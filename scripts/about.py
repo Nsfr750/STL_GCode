@@ -24,30 +24,53 @@ class AboutDialog(QDialog):
 
         self.setWindowTitle("About - STL to G-Code")
         self.setMinimumSize(500, 400)
+        
+        # Initialize translations
+        self._translations = {
+            'system_information': 'System Information',
+            'github': 'GitHub',
+            'close': 'Close',
+            'copyright': '© 2024 Nsfr750 - All rights reserved',
+            'version': 'Version',
+            'about': 'About',
+            'description': 'A powerful tool for converting 3D models to G-code for 3D printing.'
+        }
 
         # Initialize UI
         self.setup_ui()
+        
+    def translate(self, key: str, **kwargs) -> str:
+        """Return hardcoded English strings for the given key."""
+        return self._translations.get(key, key)
 
     def retranslate_ui(self):
         """Set up the UI elements with English text."""
-        self.setWindowTitle("About - STL to G-Code")
+        self.setWindowTitle(f"{self.translate('about')} - STL to G-Code")
 
         # Update title and version
         if hasattr(self, "title_label"):
             self.title_label.setText("STL to G-Code")
 
         if hasattr(self, "version_label"):
-            self.version_label.setText(f"Version: {get_version()}")
+            self.version_label.setText(f"{self.translate('version')}: {get_version()}")
 
         # Update description
         if hasattr(self, "description_label"):
-            self.description_label.setText(
-                "A powerful tool for converting 3D models to G-code for 3D printing."
-            )
+            self.description_label.setText(self.translate('description'))
 
         # Update system info
         if hasattr(self, "sys_info"):
             self.sys_info.setHtml(self.get_system_info())
+            
+        # Update button texts
+        if hasattr(self, "github_btn"):
+            self.github_btn.setText(self.translate('github'))
+            
+        if hasattr(self, "close_btn"):
+            self.close_btn.setText(self.translate('close'))
+            
+        if hasattr(self, "copyright_label"):
+            self.copyright_label.setText(self.translate('copyright'))
 
         # Update copyright
         if hasattr(self, "copyright_label"):
@@ -119,7 +142,9 @@ class AboutDialog(QDialog):
         layout.addWidget(self.description_label)
 
         # System info
-        layout.addWidget(QLabel(f"<b>{self.translate('system_information')}:</b>"))
+        system_info_label = QLabel("<b>System Information:</b>")
+        system_info_label.setStyleSheet("color: #ffffff;")
+        layout.addWidget(system_info_label)
         self.sys_info = QTextBrowser()
         self.sys_info.setOpenLinks(True)
         self.sys_info.setMaximumHeight(150)

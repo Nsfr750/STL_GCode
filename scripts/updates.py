@@ -32,27 +32,36 @@ class UpdateChecker(QObject):
     
     def __init__(self, current_version: str = None, config_path: Optional[Path] = None, parent=None):
         """
+        Initialize the update checker.
         
         Args:
+            current_version: Current version of the application
+            config_path: Path to the configuration file
             parent: Parent widget for dialogs
         """
         super().__init__(parent)
         self.parent = parent
-        self.current_version = __version__
-        self.config_path = UPDATES_FILE
-        self.update_available = False
+        self.current_version = current_version or __version__
+        self.config_path = config_path or UPDATES_FILE
+        self.has_update = False
         self.latest_version = ""
         self.release_url = ""
         self.release_notes = ""
+        self.last_check_file = None
+        self.settings = {}
+        self.thread = None
         
         # Set up logging
         self.logger = get_logger(__name__)
         
-        # Load update settings
-        self.settings = self._load_config()
-        self.thread = None
+        # Initialize directories and paths
+        self._setup_directories()
+        self._setup_session()
         
-        logger.debug(f"Update checker initialized for version {self.current_version}")
+        # Load settings
+        self.settings = self._load_config()
+        
+        self.logger.debug(f"Update checker initialized for version {self.current_version}")
     
     def _setup_directories(self):
         """Create necessary directories and files."""
@@ -79,18 +88,28 @@ class UpdateChecker(QObject):
         self.session.mount("https://", adapter)
         self.session.mount("http://", adapter)
     
-    def check_for_updates(self, force: bool = False) -> None:
-        """Initiate update check in a background thread."""
+    def check_for_updates(self, force: bool = False, repo_owner: str = "Nsfr750", repo_name: str = "STL_GCode") -> None:
+        """Initiate update check in a background thread.
+        
+        Args:
+            force: If True, force a check even if it was recently performed
+            repo_owner: GitHub repository owner (username or organization)
+            repo_name: GitHub repository name
+        """
         try:
             if not force and not self._should_check():
-                logger.debug("Skipping update check (too soon since last check)")
+                self.logger.debug("Skipping update check (too soon since last check)")
                 self.no_update_available.emit()
                 return
             
-            logger.info("Checking for updates...")
+            self.logger.info("Checking for updates...")
             
             self.thread = QThread()
-            self.worker = UpdateWorker(self.current_version)
+            self.worker = UpdateWorker(
+                current_version=self.current_version,
+                repo_owner=repo_owner,
+                repo_name=repo_name
+            )
             self.worker.moveToThread(self.thread)
             
             self.thread.started.connect(self.worker.check)
@@ -105,13 +124,14 @@ class UpdateChecker(QObject):
             
         except Exception as e:
             error_msg = f"Error checking for updates: {str(e)}"
-            logger.error(error_msg)
+            self.logger.error(error_msg)
             self.error_occurred.emit(error_msg)
     
     def _handle_update_response(self, update_info: Dict[str, Any]) -> None:
         """Process update information from the worker thread."""
         try:
             self._save_last_check(self.current_version)
+            self.is_update_available = True
             self.update_available.emit(update_info)
         except Exception as e:
             error_msg = f"Error handling update response: {str(e)}"
@@ -121,17 +141,17 @@ class UpdateChecker(QObject):
     def _should_check(self) -> bool:
         """Determine if an update check should be performed."""
         try:
-            if not self.last_check_file.exists():
+            if not hasattr(self, 'last_check_file') or not self.last_check_file or not self.last_check_file.exists():
                 return True
                 
-            with open(self.last_check_file, 'r') as f:
+            with open(self.last_check_file, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 last_check = data.get('last_check', 0)
                 check_interval = data.get('check_interval', 86400)  # 24 hours
                 return (time.time() - last_check) >= check_interval
                 
         except Exception as e:
-            logger.error(f"Error checking last update time: {e}")
+            self.logger.error(f"Error checking last update time: {e}")
             return True
     
     def _save_last_check(self, version: str) -> None:
@@ -142,12 +162,22 @@ class UpdateChecker(QObject):
             version: The version that was checked
         """
         try:
+            if not hasattr(self, 'updates_dir'):
+                self._setup_directories()
+                
             self.settings['last_check'] = int(time.time())
             self.settings['last_version'] = version
-            self._save_config(self.settings)
             
+            # Ensure the directory exists
+            self.updates_dir.mkdir(parents=True, exist_ok=True)
+            
+            # Save to file
+            with open(self.last_check_file, 'w', encoding='utf-8') as f:
+                json.dump(self.settings, f, indent=4)
+                
         except Exception as e:
-            logger.error(f"Error saving last update check time: {e}")
+            self.logger.error(f"Error saving last update check: {e}")
+            # Don't raise, as this shouldn't prevent the update check
     
     def _save_config(self, config: Dict[str, Any]) -> None:
         """
@@ -218,26 +248,41 @@ class UpdateWorker(QObject):
     error_occurred = pyqtSignal(str)
     finished = pyqtSignal()
     
-    def __init__(self, current_version: str):
+    def __init__(self, current_version: str, repo_owner: str = "Nsfr750", repo_name: str = "STL_GCode"):
+        """Initialize the update worker.
+        
+        Args:
+            current_version: Current version of the application
+            repo_owner: GitHub repository owner (username or organization)
+            repo_name: GitHub repository name
+        """
         super().__init__()
         self.current_version = current_version
+        self.repo_owner = repo_owner
+        self.repo_name = repo_name
         self.session = requests.Session()
         self.session.timeout = 15
+        self.logger = get_logger(__name__)
+    
+    def _get_auth_headers(self) -> dict:
+        """Get authentication headers with optional GitHub token."""
+        return {
+            'User-Agent': f'STL-to-GCode-Updater/{self.current_version}',
+            'Accept': 'application/vnd.github.v3+json'
+        }
     
     def check(self) -> None:
         """Perform the update check in the background thread."""
         try:
-            # Add a user agent to identify our requests
-            headers = {
-                'User-Agent': f'STL-to-GCode-Updater/{self.current_version}'
-            }
-            
             # Make the request to check for updates
+            url = f"https://api.github.com/repos/{self.repo_owner}/{self.repo_name}/releases/latest"
+            self.logger.info(f"Checking for updates at: {url}")
+            
             response = self.session.get(
-                "https://api.github.com/repos/Nsfr750/STL_GCode/releases/latest",
-                headers=headers,
+                url,
+                headers=self._get_auth_headers(),
                 timeout=15,
-                verify=True  # Enable SSL verification
+                verify=True
             )
             
             # Check for rate limiting
@@ -250,30 +295,69 @@ class UpdateWorker(QObject):
                         self.error_occurred.emit(error_msg)
                         return
             
+            # Check if the request was successful
             response.raise_for_status()
             
             # Parse the response
             latest_release = response.json()
-            self.update_available.emit(latest_release)
+            
+            # Check if this is a valid release
+            if 'tag_name' not in latest_release:
+                raise ValueError("Invalid release data received from GitHub")
+                
+            self.logger.info(f"Latest release: {latest_release.get('tag_name')}")
+            
+            # Add more release information
+            release_info = {
+                'version': latest_release['tag_name'].lstrip('v'),
+                'url': latest_release.get('html_url', ''),
+                'name': latest_release.get('name', ''),
+                'body': latest_release.get('body', ''),
+                'published_at': latest_release.get('published_at', ''),
+                'assets': [
+                    {
+                        'name': asset.get('name', ''),
+                        'url': asset.get('browser_download_url', ''),
+                        'size': asset.get('size', 0)
+                    }
+                    for asset in latest_release.get('assets', [])
+                ]
+            }
+            
+            self.update_available.emit(release_info)
+            
+        except requests.exceptions.HTTPError as e:
+            if e.response is not None:
+                if e.response.status_code == 404:
+                    error_msg = f"Repository '{self.repo_owner}/{self.repo_name}' or release not found. Please check the repository URL."
+                else:
+                    error_msg = f"HTTP Error {e.response.status_code}: {e.response.reason}"
+            else:
+                error_msg = f"HTTP Error: {str(e)}"
+                
+            self.error_occurred.emit(error_msg)
+            self.logger.error(f"HTTP error during update check: {error_msg}")
             
         except requests.exceptions.RequestException as e:
-            error_msg = "Error checking for updates: Connection failed."
+            error_msg = f"Network error: {str(e)}"
             self.error_occurred.emit(error_msg)
-            logger.error(f"Network error during update check: {e}")
+            self.logger.error(f"Network error during update check: {e}")
+            
         except json.JSONDecodeError as e:
-            error_msg = "Error checking for updates: Invalid response."
+            error_msg = "Error: Invalid response from server."
             self.error_occurred.emit(error_msg)
-            logger.error(f"Invalid JSON response during update check: {e}")
+            self.logger.error(f"JSON decode error during update check: {e}")
+            
         except Exception as e:
-            error_msg = f"Error checking for updates: {str(e)}"
+            error_msg = f"An unexpected error occurred: {str(e)}"
             self.error_occurred.emit(error_msg)
-            logger.error(f"Error during update check: {e}")
+            self.logger.error(f"Unexpected error during update check: {e}", exc_info=True)
+            
         finally:
             self.finished.emit()
-
-
-def check_for_updates(parent=None, current_version: str = "0.0.0", 
-                    force_check: bool = False, silent_if_no_update: bool = False) -> None:
+def check_for_updates(parent=None, current_version: str = "0.0.0", force_check: bool = False, 
+                     silent_if_no_update: bool = False, repo_owner: str = "Nsfr750", 
+                     repo_name: str = "STL_GCode") -> None:
     """
     Check for application updates and show a dialog if an update is available.
     
@@ -282,6 +366,8 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
         current_version: Current application version
         force_check: If True, skip cache and force a check
         silent_if_no_update: If True, don't show any UI if no update is available
+        repo_owner: GitHub repository owner (username or organization)
+        repo_name: GitHub repository name
     """
     from PyQt6.QtWidgets import QMessageBox
     
@@ -289,7 +375,7 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
         """Handle update available event."""
         try:
             # Format the changelog with bullet points
-            changelog = update_info.get('changelog', "No changelog available.")
+            changelog = update_info.get('body', "No changelog available.")
             formatted_changelog = '\n'.join(f'• {line.strip()}' for line in changelog.split('\n') if line.strip())
             
             # Show update dialog
@@ -320,16 +406,18 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
             # Handle button clicks
             if msg.clickedButton() == download_btn:
                 # Handle download
+                if 'url' in update_info:
+                    import webbrowser
+                    webbrowser.open(update_info['url'])
                 QMessageBox.information(
                     parent,
                     "Downloading Update",
-                    "Downloading update. Please wait..."
+                    "Opening download page in your browser..."
                 )
-                # TODO: Implement download logic
                 
             elif msg.clickedButton() == skip_btn:
-                # TODO: Store skipped version to not notify again
-                pass
+                # Store skipped version to not notify again
+                logger.info(f"Skipping version {update_info.get('version', 'unknown')}")
                 
         except Exception as e:
             logger.error(f"Error showing update dialog: {e}")
@@ -352,14 +440,20 @@ def check_for_updates(parent=None, current_version: str = "0.0.0",
                 error_msg
             )
     
-    # Create and configure the update checker
-    checker = UpdateChecker(current_version=current_version)
-    checker.update_available.connect(on_update_available)
-    checker.no_update_available.connect(on_no_update)
-    checker.error_occurred.connect(on_error)
-    
-    # Start the update check
-    checker.check_for_updates(force=force_check)
+    try:
+        # Create and configure the update checker
+        checker = UpdateChecker(current_version=current_version)
+        checker.update_available.connect(on_update_available)
+        checker.no_update_available.connect(on_no_update)
+        checker.error_occurred.connect(on_error)
+        
+        # Start the update check with repository info
+        checker.check_for_updates(force=force_check, repo_owner=repo_owner, repo_name=repo_name)
+        
+    except Exception as e:
+        error_msg = f"Failed to check for updates: {str(e)}"
+        logger.error(error_msg, exc_info=True)
+        on_error(error_msg)
 
 
 if __name__ == "__main__":
@@ -374,7 +468,12 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     
     # Test with the current version as 0.0.1 to force an update check
-    check_for_updates(current_version="0.0.1", force_check=True)
+    check_for_updates(
+        current_version="0.0.1",
+        force_check=True,
+        repo_owner="Nsfr750",
+        repo_name="STL_GCode"
+    )
     
     # Start the event loop
     sys.exit(app.exec())

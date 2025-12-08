@@ -13,9 +13,6 @@ from datetime import datetime
 from logging.handlers import TimedRotatingFileHandler
 from typing import Optional
 
-# Import the language manager
-from .language_manager import LanguageManager
-
 # Flag to track if logging has been configured
 _logging_configured = False
 
@@ -69,74 +66,75 @@ class DailyRotatingFileHandler(TimedRotatingFileHandler):
         # Update the modification time for the next rollover check
         self.rolloverAt = self.rolloverAt + self.interval
 
-def setup_logging(language_manager: Optional[LanguageManager] = None) -> Optional[str]:
+def setup_logging() -> Optional[str]:
     """
     Set up logging configuration for the application with daily rotation.
     
-    Args:
-        language_manager: Optional LanguageManager instance for localized log messages
-        
     Returns:
         str: Absolute path to the current log file or None if not applicable
     """
     global _logging_configured
     
-    # Only configure logging once
     if _logging_configured:
-        for handler in get_logger().handlers:
-            if hasattr(handler, 'baseFilename'):
-                return handler.baseFilename
         return None
     
-    # Create a logger with the application name
-    logger = logging.getLogger("STLtoGCode")
-    logger.setLevel(logging.DEBUG)
-    
-    # Clear any existing handlers
-    for handler in logger.handlers[:]:
-        logger.removeHandler(handler)
-    
-    # Get log format from language system or use default
-    log_format = (
-        language_manager.get_translation("logging.format") 
-        if language_manager else 
-        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-    )
-    
-    date_format = (
-        language_manager.get_translation("logging.date_format") 
-        if language_manager else 
-        "%Y-%m-%d %H:%M:%S"
-    )
-    
-    # Create formatter
-    formatter = logging.Formatter(log_format, datefmt=date_format)
-    
-    # Create console handler
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(logging.INFO)
-    console_handler.setFormatter(formatter)
-    logger.addHandler(console_handler)
-    
-    # Create file handler with daily rotation
     try:
-        file_handler = DailyRotatingFileHandler("stl_to_gcode")
-        file_handler.setLevel(logging.DEBUG)
-        file_handler.setFormatter(formatter)
-        logger.addHandler(file_handler)
-        log_file = file_handler.baseFilename
-    except Exception as e:
-        logger.warning(
-            "Failed to create log file: %s. Logging to console only.",
-            str(e),
-            exc_info=True
+        # Ensure the logs directory exists
+        LOG_DIR.mkdir(exist_ok=True, parents=True)
+        
+        # Get current date for log filename
+        date_str = datetime.now().strftime("%Y-%m-%d")
+        log_file = LOG_DIR / f"stl2gcode-{date_str}.log"
+        
+        # Create formatters
+        file_formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
         )
-        log_file = None
-    
-    _logging_configured = True
-    logger.debug("Logging configured successfully")
-    
-    return log_file
+        
+        console_formatter = logging.Formatter(
+            '%(asctime)s - %(levelname)s - %(message)s',
+            datefmt='%H:%M:%S'
+        )
+        
+        # Set up file handler with daily rotation
+        file_handler = DailyRotatingFileHandler("stl2gcode")
+        file_handler.setFormatter(file_formatter)
+        file_handler.setLevel(logging.DEBUG)
+        
+        # Set up console handler
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(console_formatter)
+        console_handler.setLevel(logging.INFO)
+        
+        # Configure root logger
+        root_logger = logging.getLogger()
+        root_logger.setLevel(logging.DEBUG)
+        root_logger.addHandler(file_handler)
+        root_logger.addHandler(console_handler)
+        
+        # Set log level for some noisy libraries
+        logging.getLogger('matplotlib').setLevel(logging.WARNING)
+        logging.getLogger('PIL').setLevel(logging.WARNING)
+        logging.getLogger('PyQt6').setLevel(logging.WARNING)
+        
+        _logging_configured = True
+        
+        logger = logging.getLogger(__name__)
+        logger.info("Logging initialized")
+        
+        return str(log_file.absolute())
+        
+    except Exception as e:
+        print(f"Error setting up logging: {e}", file=sys.stderr)
+        # Fall back to basic config if file logging fails
+        logging.basicConfig(
+            level=logging.INFO,
+            format='%(asctime)s - %(levelname)s - %(message)s',
+            datefmt='%H:%M:%S'
+        )
+        _logging_configured = True
+        return None
 
 def get_logger(name: str = None) -> logging.Logger:
     """

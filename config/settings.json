@@ -1,20 +1,31 @@
 {
-    "general": {
-        "layer_height": 0.2,
-        "print_speed": 60,
-        "travel_speed": 120
-    },
-    "path_optimization": {
-        "enable": true,
-        "optimization_level": 2
-    },
-    "infill": {
-        "pattern": "grid",
-        "density": 50
-    },
-    "advanced": {
-        "retraction": true,
-        "retraction_distance": 5.0,
-        "retraction_speed": 45
-    }
+    "layer_height": 0.2,
+    "print_speed": 60,
+    "travel_speed": 120,
+    "retraction_length": 5.0,
+    "enable_path_optimization": true,
+    "enable_arc_detection": true,
+    "arc_tolerance": 0.05,
+    "min_arc_segments": 8,
+    "remove_redundant_moves": true,
+    "combine_coincident_moves": true,
+    "optimize_travel_moves": true,
+    "infill_density": 0.2,
+    "infill_pattern": "grid",
+    "infill_angle": 45,
+    "enable_optimized_infill": true,
+    "infill_resolution": 1.0,
+    "extrusion_width": 0.48,
+    "filament_diameter": 1.75,
+    "first_layer_height": 0.3,
+    "first_layer_speed": 30,
+    "z_hop": 0.4,
+    "skirt_line_count": 1,
+    "skirt_distance": 5.0,
+    "temperature": 200,
+    "bed_temperature": 60,
+    "fan_speed": 100,
+    "fan_layer": 2,
+    "start_gcode": "",
+    "end_gcode": ""
 }
