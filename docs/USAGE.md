@@ -1,12 +1,13 @@
 # User Guide
 
 > [!TIP]
-> Looking for quick answers? Try our [FAQ section](#frequently-asked-questions) or use `Ctrl+F` to search this page!
+> Looking for quick answers? Try our [FAQ section](#frequently-asked-questions)
+> or use `Ctrl+F` to search this page!
 
 ## Table of Contents
 
 - [🖥️ Interface Overview](#interface-overview)
-- [🛠 Basic Workflow](#basic-workflow)
+- [🛠 Basic Workflow](#-basic-workflow)
 - [⚡ Advanced Features](#advanced-features)
 - [⌨️ Keyboard Shortcuts](#keyboard-shortcuts)
 - [🔧 Troubleshooting](#troubleshooting)
@@ -46,11 +47,11 @@ graph TD
 #### 2. Toolbar
 
 | Icon | Function | Shortcut |
-| ------ | ---------- | ---------- |
-| 📁   | Open File | `Ctrl+O` |
-| 💾   | Save G-code | `Ctrl+S` |
-| 🔄   | Refresh View | `F5` |
-| 🔍   | Zoom to Fit | `F` |
+| ---- | -------- | -------- |
+| 📁 | Open File | `Ctrl+O` |
+| 💾 | Save G-code | `Ctrl+S` |
+| 🔄 | Refresh View | `F5` |
+| 🔍 | Zoom to Fit | `F` |
 
 #### 3. 3D Preview
 
@@ -178,36 +179,36 @@ sharing configuration as JSON files.
 
 ### File Operations
 
-| Shortcut       | Action                |
-| ---------------- | ----------------------- |
-| `Ctrl+O`       | Open STL file         |
-| `Ctrl+G`       | Open G-code file      |
-| `Ctrl+S`       | Save G-code           |
-| `Ctrl+Shift+O` | Open project file     |
-| `Ctrl+Shift+S` | Save project file     |
-| `Ctrl+Q`       | Quit application      |
-| `F5`           | Generate G-code       |
+| Shortcut       | Action            |
+| -------------- | ----------------- |
+| `Ctrl+O`       | Open STL file     |
+| `Ctrl+G`       | Open G-code file  |
+| `Ctrl+S`       | Save G-code       |
+| `Ctrl+Shift+O` | Open project file |
+| `Ctrl+Shift+S` | Save project file |
+| `Ctrl+Q`       | Quit application  |
+| `F5`           | Generate G-code   |
 
 ### View
 
-| Shortcut  | Action                  |
-| ----------- | ------------------------- |
-| `Ctrl+1`  | Top view                |
-| `Ctrl+2`  | Front view              |
-| `Ctrl+3`  | Side view               |
-| `Ctrl+4`  | Isometric view          |
-| `Ctrl+R`  | Reset 3D view           |
-| `Ctrl+I`  | Toggle infill display   |
-| `Ctrl+L`  | Toggle log viewer       |
-| `F12`     | Toggle log viewer       |
+| Shortcut | Action                |
+| -------- | --------------------- |
+| `Ctrl+1` | Top view              |
+| `Ctrl+2` | Front view            |
+| `Ctrl+3` | Side view             |
+| `Ctrl+4` | Isometric view        |
+| `Ctrl+R` | Reset 3D view         |
+| `Ctrl+I` | Toggle infill display |
+| `Ctrl+L` | Toggle log viewer     |
+| `F12`    | Toggle log viewer     |
 
 ### Other
 
-| Shortcut  | Action                |
-| ----------- | ----------------------- |
-| `Ctrl+,`  | Open settings         |
-| `Ctrl+U`  | Check for updates     |
-| `F1`      | Help documentation    |
+| Shortcut | Action             |
+| -------- | ------------------ |
+| `Ctrl+,` | Open settings      |
+| `Ctrl+U` | Check for updates  |
+| `F1`     | Help documentation |
 
 ---
 
@@ -246,7 +247,8 @@ sharing configuration as JSON files.
 ### How do I update the software?
 
 > [!NOTE]
-> The application checks for updates automatically on startup. You can also manually check under `Help > Check for Updates`.
+> The application checks for updates automatically on startup.
+> You can also manually check under `Help > Check for Updates`.
 
 ### Can I use custom G-code scripts?
 
@@ -258,7 +260,8 @@ sharing configuration as JSON files.
 
 ### How do I report a bug?
 
-> Please open an issue on [GitHub](https://github.com/Nsfr750/STL_GCode/issues) with detailed steps to reproduce the problem.
+> Please open an issue on [GitHub](https://github.com/Nsfr750/STL_GCode/issues)
+> with detailed steps to reproduce the problem.
 
 ### Is there a command-line interface?
 

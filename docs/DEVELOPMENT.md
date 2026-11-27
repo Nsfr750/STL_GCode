@@ -57,7 +57,8 @@ isort .
 
 ### Pre-commit Hooks
 
-We use pre-commit to automatically run code quality checks before each commit. Install it with:
+We use pre-commit to automatically run code quality checks
+before each commit. Install it with:
 
 ```bash
 pre-commit install
@@ -87,11 +88,13 @@ coverage html  # Generates HTML coverage report
 ## PyQt6 Development
 
 ### UI Development
+
 - The application uses PyQt6 for the user interface
 - UI files are in the `ui/` directory
 - To edit UI files, use Qt Designer (included with PyQt6)
 
 ### Creating New Dialogs
+
 1. Design the UI in Qt Designer
 2. Save as `.ui` file in the `ui/` directory
 3. Convert to Python code:
@@ -99,6 +102,7 @@ coverage html  # Generates HTML coverage report
    ```bash
    pyuic6 ui/your_dialog.ui -o ui/your_dialog.py
    ```
+
 4. Import and use in your code
 
 ### Signals and Slots
@@ -116,11 +120,13 @@ def on_button_clicked(self):
 ## Debugging
 
 ### Using the Log Viewer
+
 - The application includes a built-in log viewer
 - Use the `logging` module to add debug information
 - Different log levels: DEBUG, INFO, WARNING, ERROR, CRITICAL
 
 Example logging:
+
 ```python
 import logging
 
@@ -199,9 +205,10 @@ pyinstaller --onefile --windowed --icon=assets/icon.png --name="stl-to-gcode" ma
 
 ## Contributing
 
-### Welcome to the STL to G-Code development guide!
+### Welcome to the STL to G-Code development guide
 
-This document will help you set up your development environment, understand the codebase structure, and contribute effectively.
+This document will help you set up your development environment,
+understand the codebase structure, and contribute effectively.
 
 ### Quick Start
 
@@ -252,7 +259,7 @@ pip install -e .
 
 ### Project Structure
 
-```
+```text
 STL_GCode/
 ├── assets/             # Static assets (images, icons, etc.)
 ├── docs/               # Documentation files
@@ -308,13 +315,15 @@ isort .
 
 #### Pre-commit Hooks
 
-We use pre-commit to automatically run code quality checks before each commit. Install it with:
+We use pre-commit to automatically run code quality checks
+before each commit. Install it with:
 
 ```bash
 pre-commit install
 ```
 
 The following checks will run automatically:
+
 - Black code formatting
 - Flake8 linting
 - isort import sorting
@@ -322,8 +331,10 @@ The following checks will run automatically:
 
 ### Pull Request Guidelines
 
-1. **Branch Naming**: Use descriptive branch names (e.g., `feature/add-logging` or `bugfix/fix-imports`)
-2. **Commit Messages**: Follow [Conventional Commits](https://www.conventionalcommits.org/)
+1. **Branch Naming**: Use descriptive branch names
+   (e.g., `feature/add-logging` or `bugfix/fix-imports`)
+2. **Commit Messages**: Follow [Conventional Commits]
+   (https://www.conventionalcommits.org/)
 3. **Code Review**: All PRs require at least one review
 4. **Tests**: New features should include tests
 5. **Documentation**: Update relevant documentation
@@ -358,7 +369,8 @@ language_manager.set_language("it")  # Test Italian
 
 #### Logging
 
-The application uses Python's built-in `logging` module. To enable debug logging:
+The application uses Python's built-in `logging` module.
+To enable debug logging, set the level to `DEBUG`:
 
 ```python
 import logging
@@ -380,16 +392,19 @@ python setup.py sdist bdist_wheel
 #### Publishing to PyPI
 
 1. Install build tools:
+
    ```bash
    pip install --upgrade build twine
    ```
 
 2. Build the package:
+
    ```bash
    python -m build
    ```
 
 3. Upload to PyPI:
+
    ```bash
    python -m twine upload dist/*
    ```
@@ -412,7 +427,8 @@ python setup.py sdist bdist_wheel
 
 ### License
 
-This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GPLv3 License -
+see the [LICENSE](LICENSE) file for details.
 
 ### Acknowledgments
 
@@ -440,11 +456,13 @@ This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) fi
 ## Getting Help
 
 - Check the [GitHub Issues](https://github.com/Nsfr750/STL_to_G-Code/issues)
-- Read the [PyQt6 documentation](https://www.riverbankcomputing.com/static/Docs/PyQt6/)
+- Read the [PyQt6 documentation]
+  (https://www.riverbankcomputing.com/static/Docs/PyQt6/)
 
 ## Versioning
 
-The project uses Semantic Versioning (SemVer). Version numbers follow the format:
+The project uses Semantic Versioning (SemVer).
+Version numbers follow the format `MAJOR.MINOR.PATCH`:
 
 - MAJOR.MINOR.PATCH
 - Breaking changes: increment MAJOR

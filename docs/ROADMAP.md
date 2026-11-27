@@ -2,20 +2,29 @@
 
 ## Overview
 
-This roadmap outlines the future development plans for the STL to G-Code Converter project. The project is currently at version 2.2.0 with working STL visualization, advanced G-code optimization and non-planar slicing capabilities.
+This roadmap outlines the future development plans for the STL to G-Code
+Converter project. The project is currently at version 2.2.0 with working
+STL visualization, advanced G-code optimization and non-planar slicing
+capabilities.
 
 ## Current Status (v2.2.0)
 
 ### ✅ Completed Features
 
 - **STL Loading**: Memory-efficient progressive loading for large STL files
-- **3D Visualization**: Interactive 3D view with proper aspect ratio, camera controls and preset views
-- **G-code Generation**: G-code generation from STL models with adaptive layer heights
-- **G-code Optimization**: 2-opt travel ordering, path simplification, collinear merging, arc fitting, volumetric flow limiting, coasting/wipe, seam positioning, gyroid infill
-- **Non-Planar Slicing**: Curved top-surface layers that follow the model geometry
+- **3D Visualization**: Interactive 3D view with proper aspect ratio,
+  camera controls and preset views
+- **G-code Generation**: G-code generation from STL models with
+  adaptive layer heights
+- **G-code Optimization**: 2-opt travel ordering, path simplification,
+  collinear merging, arc fitting, volumetric flow limiting, coasting/wipe,
+  seam positioning, gyroid infill
+- **Non-Planar Slicing**: Curved top-surface layers that follow
+  the model geometry
 - **Project Files**: `.stlproj` projects storing settings, STL path and G-code
 - **Settings Manager**: Named profiles plus settings import/export
-- **G-code Version Control**: Timestamped snapshots, restore and diff for saved G-code
+- **G-code Version Control**: Timestamped snapshots, restore and diff
+  for saved G-code
 - **Multi-language Support**: Internationalization with language manager
 - **Progressive Loading**: Chunked loading for better responsiveness
 - **Memory Optimization**: Optimized memory usage for large models
@@ -31,9 +40,7 @@ This roadmap outlines the future development plans for the STL to G-Code Convert
 
 ### Version 2.2.0 - Advanced Features ✅ Released 2026-11-27
 
-## Upcoming Releases
-
-#### 🚀 Advanced G-code Features
+#### 🚀 Advanced G-code Features v2.2.0
 
 - **G-code Optimization Algorithms**
   - Tool path optimization
@@ -69,6 +76,8 @@ This roadmap outlines the future development plans for the STL to G-Code Convert
   - Save complete project state
   - Include STL, settings, and generated G-code
   - Project templates for common use cases
+
+## Upcoming Releases
 
 ### Version 2.3.0 - Professional Features
 
@@ -209,6 +218,8 @@ This roadmap outlines the future development plans for the STL to G-Code Convert
 
 ---
 
-**Note**: This roadmap is a living document and will be updated based on user feedback, technical constraints, and community contributions. Priority may shift based on real-world usage and requirements.
+**Note**: This roadmap is a living document and will be updated based on
+user feedback, technical constraints, and community contributions.
 
-For the most up-to-date information, please check the project's GitHub repository and release notes.
+For the most up-to-date information, please check the project's GitHub
+repository and release notes.

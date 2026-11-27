@@ -1,53 +1,6 @@
 # STL to GCode Converter - Development Roadmap
 
-## Completed (v2.1.0)
-
-### G-code Editor Improvements
-
-- [x] Add auto-completion for G-code commands
-- [x] Implement code folding for better navigation
-
-### Automatic Update System
-
-- [x] Implemented automatic update checking system
-- [x] Added support for GitHub API-based version checking
-- [x] Moved update configuration to `config/updates.json`
-- [x] Fixed language manager initialization issues
-- [x] Improved error handling in the update checker
-- [x] Added support for progressive STL loading
-- [x] Implemented G-code preview with layer navigation
-
-### PyQt6 Migration
-
-- [x] Migrated from Tkinter to PyQt6
-- [x] Implemented modern UI with dark theme
-- [x] Added dockable panels and tool windows
-- [x] Improved high DPI display support
-- [x] Added comprehensive logging system
-- [x] Configured file logging to 'stl_to_gcode.log'
-
-### G-code Features
-
-- [x] Implemented G-code validation system
-- [x] Added real-time syntax checking
-- [x] Integrated printer compatibility validation
-- [x] Added safety checks for temperatures and feedrates
-- [x] Added support for custom start/end G-code
-
-### Performance Improvements
-
-- [x] Implemented background processing for large files
-- [x] Added incremental loading for large STL and G-code files
-- [x] Optimized memory usage for large models
-- [x] Added progressive loading for better responsiveness
-
-### Documentation
-
-- [x] Updated README with new features
-- [x] Added comprehensive CHANGELOG
-- [x] Added inline code documentation
-
-## In Progress (v2.2.0)
+## Completed (v2.2.0)
 
 ### Advanced Features
 
@@ -63,7 +16,54 @@
 - [x] Add more detailed API documentation
 - [x] Improve inline code documentation
 - [x] Version control for G-code files
-- [x] update version to 2.2.0
-- [x] add release notes
-- [x] update CHANGELOG.md README.md all documentation files in the docs folder to version 2.2.0
-- [x] add documentation for new features
+- [x] Update version to 2.2.0
+- [x] Add release notes
+- [x] Update CHANGELOG.md, README.md and docs/ files to version 2.2.0
+- [x] Add documentation for new features
+
+## In Progress (v2.3.0)
+
+### Advanced Manufacturing
+
+- [ ] Multi-material support (dual extruder, material changes, color mixing)
+- [ ] Support structure generation
+- [ ] Infill pattern optimization
+- [ ] Shell thickness control
+
+### Integration
+
+- [ ] CAD software integration (direct import, Fusion 360 / SolidWorks plugins)
+- [ ] Printer management (multiple printer profiles, direct communication, job monitoring)
+- [ ] Plugin system foundation
+
+## Future (v3.0.0)
+
+### AI-Powered Features
+
+- [ ] Intelligent orientation (automatic optimal part orientation)
+- [ ] Strength analysis-based positioning
+- [ ] Print success prediction and quality estimation
+- [ ] Error detection and prevention
+
+### Cloud Integration
+
+- [ ] Online slicing service
+- [ ] Distributed processing for large files
+- [ ] Mobile app integration
+
+## Technical Debt & Maintenance
+
+### Code Quality
+
+- [ ] Refactor legacy code sections
+- [ ] Improve test coverage (target: 90%+)
+- [ ] Performance profiling and optimization
+- [ ] Security audit and hardening
+- [ ] Deduplicate content in docs/DEVELOPMENT.md
+
+### Documentation
+
+- [ ] API documentation generation
+- [ ] Video tutorials creation
+- [ ] Community contribution guidelines
+- [ ] Troubleshooting guide expansion

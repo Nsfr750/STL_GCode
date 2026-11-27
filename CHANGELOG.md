@@ -1,34 +1,43 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
+All notable changes to this project will be documented in this file.
+This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [2.2.0] - 2026-11-27
 
 ### Added
+
 - **Advanced G-code Optimization** (`scripts/gcode_optimizer.py`)
   - 2-opt improvement pass for travel path ordering
     (`optimize_travel_path_2opt`)
+
   - Ramer-Douglas-Peucker polyline simplification (`simplify_path`)
   - Collinear move merging (`merge_collinear_moves`)
   - G2/G3 arc fitting on planar toolpaths (`fit_arcs_in_gcode`),
     wired into the `optimize_gcode` pipeline at level 2
+
   - Adaptive layer heights based on surface slope
     (`calculate_adaptive_layer_heights`)
+
   - Volumetric flow limiting (`limit_volumetric_flow`)
   - Coasting/wipe support (`apply_coasting_wipe`)
   - Seam position strategies (`optimize_seam_position`):
     nearest, rear, sharpest corner, random
+
   - Gyroid infill pattern (`generate_gyroid_infill`)
   - Marlin-style junction deviation speed limiting
     (`junction_deviation_speed`)
+
   - Configurable `optimize_gcode` options dict
 
 - **Non-Planar Slicing** (`scripts/nonplanar_slicer.py`)
   - `NonPlanarSlicer` builds a rasterized height field of the model's
     top surface and modulates top-layer toolpath Z so it follows the
     surface, removing stair-stepping on shallow curves
+
   - Slope limiting, smoothing passes and transition-plane clamping for
     nozzle clearance safety
+
   - G-code post-processing: `modulate_gcode` rewrites the top N layers
   - Feasibility `analyze()` with warnings
   - Settings UI: enable/disable, layer count, max slope, surface
@@ -38,6 +47,7 @@ All notable changes to this project will be documented in this file. This projec
   - Save/load sessions as `.stlproj` JSON project files
   - Stores all slicer settings, the loaded STL path and optionally
     embedded G-code
+
   - Versioned document format with validation and helpful errors
   - New File menu entries: "Open Project..." (Ctrl+Shift+O) and
     "Save Project..." (Ctrl+Shift+S)
@@ -45,11 +55,13 @@ All notable changes to this project will be documented in this file. This projec
 - **Comprehensive Settings Manager** (`scripts/settings_dialog.py`)
   - Named settings profiles: save, load, list and delete via
     `SettingsManager` (stored in `config/profiles/`)
+
   - Import/export of settings to arbitrary JSON files
 
 - **G-code Version Control** (`scripts/gcode_vcs.py`)
   - `GCodeVersionStore` keeps timestamped snapshots of saved G-code in
     `.gcode_versions/` next to the output file
+
   - Automatic snapshot on every "Save G-code" operation
   - Version list/restore/diff APIs with retention pruning
 
@@ -57,6 +69,7 @@ All notable changes to this project will be documented in this file. This projec
   - New keyboard shortcuts: Settings (Ctrl+,), Toggle Infill (Ctrl+I),
     3D view presets (Ctrl+1..4), Reset View (Ctrl+R),
     Check for Updates (Ctrl+U)
+
   - 3D view navigation: Top/Front/Side/Iso preset buttons, Zoom Fit
     button, and matching View menu entries
 
@@ -67,9 +80,11 @@ All notable changes to this project will be documented in this file. This projec
   - Better error handling and user feedback for update checks
 
 ### Changed
+
 - **G-code Generation** (`scripts/workers.py`, `main.py`)
   - Generation now merges defaults with settings saved via the
     Settings dialog instead of using only hardcoded values
+
   - Per-layer optimization pipeline applied during generation
   - Adaptive layer heights and non-planar top layers supported
     through settings
@@ -81,6 +96,7 @@ All notable changes to this project will be documented in this file. This projec
   - Better logging for update-related operations
 
 ### Fixed
+
 - Fixed issue with update configuration file location
 - Fixed version string parsing in update checker
 - Resolved language manager initialization issues
@@ -88,9 +104,11 @@ All notable changes to this project will be documented in this file. This projec
 - Fixed missing `language_manager` import in `gcode_optimizer.py`
   that would raise `NameError` when generating G-code with custom
   start/end code
+
 - Fixed `UpdateChecker` constructor call in `main.py` that raised
   `TypeError` on every startup (invalid `repo_owner`/`repo_name`
   kwargs)
+
 - Fixed `tests/test_run.py` blocking pytest collection on `input()`
 
 ---
@@ -98,6 +116,7 @@ All notable changes to this project will be documented in this file. This projec
 ## [2.1.0] - 2025-12-08
 
 ### Added
+
 - **Build & Distribution**
   - Added Nuitka compilation support for creating standalone executables
   - Created NSIS installer script for Windows distribution
@@ -105,12 +124,14 @@ All notable changes to this project will be documented in this file. This projec
   - Implemented version management in build scripts
 
 ### Changed
+
 - **Build System**
   - Updated build process to include all required assets and translations
   - Improved Windows compatibility with proper console handling
   - Enhanced build script with better error handling and logging
 
 ### Fixed
+
 - **Dependencies**
   - Resolved matplotlib and PIL compatibility issues
   - Fixed Windows console handling in compiled executables
@@ -119,6 +140,7 @@ All notable changes to this project will be documented in this file. This projec
 ## [2.1.0-beta] - 2025-07-24
 
 ### Added
+
 - **New Features**
   - Added support for progressive STL loading
   - Implemented G-code preview with layer navigation
@@ -126,17 +148,20 @@ All notable changes to this project will be documented in this file. This projec
   - Added ability to save/load print settings
 
 ### Changed
+
 - **UI Improvements**
   - Redesigned settings dialog
   - Improved 3D view controls
   - Enhanced tooltips and status messages
 
 ### Fixed
+
 - Various bug fixes and performance improvements
 
 ## [2.0.0] - 2025-07-11
 
 ### ⚠️ BREAKING CHANGES
+
 - **Complete UI Rewrite**: Migrated from Tkinter to PyQt6
   - Requires Python 3.8 or higher
   - New dependency on PyQt6 and PyQt6-WebEngine
@@ -201,6 +226,7 @@ All notable changes to this project will be documented in this file. This projec
   - Added G-code validation
 
 ### Changed
+
 - Complete backend rewrite for better performance and maintainability
 - Improved error handling and user feedback
 - Updated all dependencies to latest stable versions
@@ -222,6 +248,7 @@ All notable changes to this project will be documented in this file. This projec
   - Modular architecture with scripts directory
 
 ### Fixed
+
 - Memory leaks in file handling
 - Issues with high DPI displays
 - Problems with non-ASCII characters in file paths
@@ -234,22 +261,26 @@ All notable changes to this project will be documented in this file. This projec
 - Fixed G-code viewer line number rendering
 
 ### Removed
+
 - Tkinter-based UI components
 - Outdated dependencies
 - Legacy code no longer in use
 - Customtkinter dependency for better compatibility
 
 ### Known Issues
+
 - Some advanced G-code commands may not be fully supported in simulation
 - Performance may degrade with extremely large models on lower-end systems
 - Some UI elements may need adjustment for non-standard display scaling
 
 ### Migration Guide
+
 - Users should uninstall previous versions before installing v2.0.0
 - Configuration files from previous versions are not compatible
 - Custom scripts may need updates to work with the new API
 
 ### Contributors
+
 - Nsfr750 - Main developer
 - [Other Contributors] - For their valuable contributions
 
@@ -322,6 +353,7 @@ All notable changes to this project will be documented in this file. This projec
   - Configuration system for persistent settings
 
 ### Changed
+
 - **UI/UX**
   - Modernized UI with ttk themed widgets
   - Improved button styling and spacing
@@ -336,6 +368,7 @@ All notable changes to this project will be documented in this file. This projec
   - Better code organization
 
 ### Fixed
+
 - **Bugs**
   - Removed duplicated menu definitions
   - Fixed ttk import issues
@@ -345,11 +378,13 @@ All notable changes to this project will be documented in this file. This projec
   - Enhanced file dialog handling
 
 ### Removed
+
 - Customtkinter dependency for better compatibility
 
 ## [1.0.1-beta] - 2025-05-20
 
 ### Added
+
 - **Core Functionality**
   - STL file opening and visualization
   - Basic G-code conversion
@@ -359,6 +394,7 @@ All notable changes to this project will be documented in this file. This projec
   - Basic error handling
 
 ### Known Issues
+
 - No file history tracking
 - No progress indication during conversions
 - Basic error handling only
@@ -368,6 +404,7 @@ All notable changes to this project will be documented in this file. This projec
 ## [1.0.0-beta] - 2025-05-20
 
 ### Added
+
 - Initial project setup
 - Basic STL file handling
 - 3D visualization using matplotlib
@@ -377,6 +414,7 @@ All notable changes to this project will be documented in this file. This projec
 - Basic logging capabilities
 
 ### Known Issues
+
 - Basic UI implementation
 - Limited error handling
 - No configuration persistence

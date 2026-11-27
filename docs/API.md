@@ -26,17 +26,17 @@ classDiagram
 
 **Key Methods:**
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(parent)` | Initialize the main application window |
-| `open_file(file_path)` | Open and load an STL file |
-| `convert_to_gcode()` | Convert the loaded STL to G-code |
-| `save_gcode(file_path)` | Save the generated G-code to a file |
-| `show_gcode_viewer()` | Display the G-code viewer with the current G-code |
-| `show_log_viewer(show)` | Show or hide the log viewer panel |
-| `setup_ui()` | Initialize the user interface components |
-| `setup_connections()` | Set up signal-slot connections |
-| `setup_logging()` | Configure the logging system |
+| Method                  | Description                                       |
+| ----------------------- | ------------------------------------------------- |
+| `__init__(parent)`      | Initialize the main application window            |
+| `open_file(file_path)`  | Open and load an STL file                         |
+| `convert_to_gcode()`    | Convert the loaded STL to G-code                  |
+| `save_gcode(file_path)` | Save the generated G-code to a file               |
+| `show_gcode_viewer()`   | Display the G-code viewer with the current G-code |
+| `show_log_viewer(show)` | Show or hide the log viewer panel                 |
+| `setup_ui()`            | Initialize the user interface components          |
+| `setup_connections()`   | Set up signal-slot connections                    |
+| `setup_logging()`       | Configure the logging system                      |
 
 ---
 
@@ -59,13 +59,13 @@ classDiagram
 
 **Key Methods:**
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(parent)` | Initialize the G-code viewer |
-| `set_gcode(gcode)` | Set the G-code to display |
-| `highlight_line(line_number)` | Highlight a specific line in the G-code |
-| `find_text(text)` | Find and highlight text in the G-code |
-| `setup_ui()` | Initialize the user interface components |
+| Method                        | Description                              |
+| ----------------------------- | ---------------------------------------- |
+| `__init__(parent)`            | Initialize the G-code viewer             |
+| `set_gcode(gcode)`            | Set the G-code to display                |
+| `highlight_line(line_number)` | Highlight a specific line in the G-code  |
+| `find_text(text)`             | Find and highlight text in the G-code    |
+| `setup_ui()`                  | Initialize the user interface components |
 
 ### `LogViewer` Class
 
@@ -84,13 +84,13 @@ classDiagram
 
 **Key Methods:**
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(parent)` | Initialize the log viewer |
-| `add_log_entry(level, message)` | Add a new log entry |
-| `set_log_level(level)` | Set the minimum log level to display |
-| `clear_logs()` | Clear all log entries |
-| `setup_ui()` | Initialize the user interface components |
+| Method                          | Description                              |
+| ------------------------------- | ---------------------------------------- |
+| `__init__(parent)`              | Initialize the log viewer                |
+| `add_log_entry(level, message)` | Add a new log entry                      |
+| `set_log_level(level)`          | Set the minimum log level to display     |
+| `clear_logs()`                  | Clear all log entries                    |
+| `setup_ui()`                    | Initialize the user interface components |
 
 ---
 
@@ -115,15 +115,15 @@ classDiagram
 
 **Key Methods:**
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(parent)` | Initialize the STL processor |
-| `load_stl(file_path)` | Load an STL file for processing |
-| `generate_gcode(parameters)` | Generate G-code from the loaded STL |
-| `cancel_processing()` | Cancel the current processing operation |
-| `progress_updated(int)` | Signal emitted when progress is updated |
-| `processing_finished(str)` | Signal emitted when processing is finished |
-| `error_occurred(str)` | Signal emitted when an error occurs |
+| Method                       | Description                                |
+| ---------------------------- | ------------------------------------------ |
+| `__init__(parent)`           | Initialize the STL processor               |
+| `load_stl(file_path)`        | Load an STL file for processing            |
+| `generate_gcode(parameters)` | Generate G-code from the loaded STL        |
+| `cancel_processing()`        | Cancel the current processing operation    |
+| `progress_updated(int)`      | Signal emitted when progress is updated    |
+| `processing_finished(str)`   | Signal emitted when processing is finished |
+| `error_occurred(str)`        | Signal emitted when an error occurs        |
 
 ### `SettingsManager` Class
 
@@ -142,71 +142,72 @@ classDiagram
 
 **Key Methods:**
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(parent)` | Initialize the settings manager |
-| `get_setting(key, default)` | Get a setting value |
-| `set_setting(key, value)` | Set a setting value |
-| `get_recent_files()` | Get the list of recently opened files |
-| `add_recent_file(file_path)` | Add a file to the recent files list |
-| `save_profile(name, settings)` | Save a settings dict as a named profile |
-| `load_profile(name)` | Load a named settings profile |
-| `list_profiles()` | List all saved profile names |
-| `delete_profile(name)` | Delete a named profile |
-| `export_settings(path, settings)` | Export settings to a JSON file |
-| `import_settings(path)` | Import settings from a JSON file |
+| Method                            | Description                             |
+| --------------------------------- | --------------------------------------- |
+| `__init__(parent)`                | Initialize the settings manager         |
+| `get_setting(key, default)`       | Get a setting value                     |
+| `set_setting(key, value)`         | Set a setting value                     |
+| `get_recent_files()`              | Get the list of recently opened files   |
+| `add_recent_file(file_path)`      | Add a file to the recent files list     |
+| `save_profile(name, settings)`    | Save a settings dict as a named profile |
+| `load_profile(name)`              | Load a named settings profile           |
+| `list_profiles()`                 | List all saved profile names            |
+| `delete_profile(name)`            | Delete a named profile                  |
+| `export_settings(path, settings)` | Export settings to a JSON file          |
+| `import_settings(path)`           | Import settings from a JSON file        |
 
 ### `GCodeOptimizer` Class
 
 Advanced G-code optimization algorithms (`scripts/gcode_optimizer.py`).
 
-| Method | Description |
-| -------- | ------------- |
-| `optimize_travel_path_2opt(segments)` | Nearest-neighbor + 2-opt TSP ordering of travel moves |
-| `simplify_path(points, tolerance)` | Ramer-Douglas-Peucker polyline simplification |
-| `merge_collinear_moves(lines)` | Merge consecutive collinear G1 moves |
-| `fit_arcs_in_gcode(lines)` | Fit G2/G3 arcs into planar toolpaths |
-| `calculate_adaptive_layer_heights(triangles, min_h, max_h)` | Slope-based adaptive layer heights |
-| `limit_volumetric_flow(lines, max_mm3_s)` | Cap extrusion to a volumetric flow limit |
-| `apply_coasting_wipe(lines, coast, wipe)` | Coasting/wipe anti-stringing |
-| `optimize_seam_position(points, strategy)` | Seam placement: nearest, rear, sharpest_corner, random |
-| `generate_gyroid_infill(...)` | Gyroid infill pattern via marching squares |
-| `junction_deviation_speed(...)` | Marlin-style junction deviation speed limiting |
-| `optimize_gcode(gcode, level, options)` | Run the optimization pipeline (level 0-2) |
+- `optimize_travel_path_2opt(segments)` — Nearest-neighbor + 2-opt TSP ordering
+  of travel moves
+- `simplify_path(points, tolerance)` — Ramer-Douglas-Peucker polyline
+  simplification
+- `merge_collinear_moves(lines)` — Merge consecutive collinear G1 moves
+- `fit_arcs_in_gcode(lines)` — Fit G2/G3 arcs into planar toolpaths
+- `calculate_adaptive_layer_heights(triangles, min_h, max_h)` — Slope-based
+  adaptive layer heights
+- `limit_volumetric_flow(lines, max_mm3_s)` — Cap extrusion to a volumetric
+  flow limit
+- `apply_coasting_wipe(lines, coast, wipe)` — Coasting/wipe anti-stringing
+- `optimize_seam_position(points, strategy)` — Seam placement: nearest, rear,
+  sharpest_corner, random
+- `generate_gyroid_infill(...)` — Gyroid infill pattern via marching squares
+- `junction_deviation_speed(...)` — Marlin-style junction deviation speed
+  limiting
+- `optimize_gcode(gcode, level, options)` — Run the optimization pipeline
+  (level 0-2)
 
 ### `NonPlanarSlicer` Class
 
 Non-planar top-surface slicing (`scripts/nonplanar_slicer.py`).
 
-| Method | Description |
-| -------- | ------------- |
-| `__init__(mesh, layers, max_slope_deg, resolution, smoothing)` | Build a rasterized height field of the model's top surface |
-| `transform_gcode_layer(lines, layer_index)` | Modulate toolpath Z to follow the surface for one layer |
-| `modulate_gcode(gcode)` | Rewrite the top N layers of a complete G-code |
-| `analyze()` | Feasibility analysis with warnings |
+- `__init__(mesh, layers, max_slope_deg, resolution, smoothing)` — Build a
+  rasterized height field of the model's top surface
+- `transform_gcode_layer(lines, layer_index)` — Modulate toolpath Z to follow
+  the surface for one layer
+- `modulate_gcode(gcode)` — Rewrite the top N layers of a complete G-code
+- `analyze()` — Feasibility analysis with warnings
 
 ### `project.py` Module
 
 Project file save/load (`.stlproj` JSON format).
 
-| Function | Description |
-| ---------- | ------------- |
-| `save_project(path, settings, stl_path, gcode)` | Write a project file |
-| `load_project(path)` | Read and validate a project file |
-| `validate_project(data)` | Validate a project document dict |
+- `save_project(path, settings, stl_path, gcode)` — Write a project file
+- `load_project(path)` — Read and validate a project file
+- `validate_project(data)` — Validate a project document dict
 
 ### `GCodeVersionStore` Class
 
 Snapshot-based version control for G-code files (`scripts/gcode_vcs.py`).
 
-| Method | Description |
-| -------- | ------------- |
-| `save_version(label)` | Snapshot the current file into `.gcode_versions/` |
-| `list_versions()` | List all stored version metadata |
-| `latest_version()` | Newest version entry or `None` |
-| `get_version_path(version)` | Path of a version's snapshot |
-| `restore_version(version)` | Restore the file to a previous version |
-| `diff_versions(v1, v2)` | Unified diff between two versions |
+- `save_version(label)` — Snapshot the current file into `.gcode_versions/`
+- `list_versions()` — List all stored version metadata
+- `latest_version()` — Newest version entry or `None`
+- `get_version_path(version)` — Path of a version's snapshot
+- `restore_version(version)` — Restore the file to a previous version
+- `diff_versions(v1, v2)` — Unified diff between two versions
 
 ---
 
@@ -338,7 +339,8 @@ sys.exit(app.exec())
 
 ## Versioning
 
-This API follows [Semantic Versioning](https://semver.org/). The current API version is 2.2.0.
+This API follows [Semantic Versioning](https://semver.org/).
+The current API version is 2.2.0.
 
 ---
 

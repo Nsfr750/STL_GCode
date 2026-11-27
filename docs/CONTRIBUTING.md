@@ -1,6 +1,7 @@
 # Contributing to STL to GCode Converter
 
-Thank you for your interest in contributing to STL to GCode Converter! We appreciate your time and effort in helping us improve this project.
+Thank you for your interest in contributing to STL to GCode Converter!
+We appreciate your time and effort in helping us improve this project.
 
 ## 📋 Table of Contents
 
@@ -17,7 +18,9 @@ Thank you for your interest in contributing to STL to GCode Converter! We apprec
 
 ## 👥 Code of Conduct
 
-This project adheres to the [Contributor Covenant](https://www.contributor-covenant.org/). By participating, you are expected to uphold this code.
+This project adheres to the
+[Contributor Covenant](https://www.contributor-covenant.org/).
+By participating, you are expected to uphold this code.
 
 ## 🚀 Getting Started
 
@@ -79,6 +82,7 @@ This project adheres to the [Contributor Covenant](https://www.contributor-coven
 - Use `snake_case` for variables and functions, `PascalCase` for classes
 
 We use the following tools to maintain code quality:
+
 - **Black** for code formatting
 - **Flake8** for linting
 - **Mypy** for static type checking
@@ -100,7 +104,8 @@ We use the following tools to maintain code quality:
 
 ## 🐛 Reporting Bugs
 
-1. Check if the bug has already been reported in the [Issues](https://github.com/Nsfr750/STL_GCode/issues) section
+1. Check if the bug has already been reported in the
+   [Issues](https://github.com/Nsfr750/STL_GCode/issues) section
 2. If not, create a new issue with:
    - A clear, descriptive title
    - Steps to reproduce the issue
@@ -125,7 +130,8 @@ We use the following tools to maintain code quality:
 
 ## 📄 License
 
-By contributing to this project, you agree that your contributions will be licensed under its GPLv3 license.
+By contributing to this project, you agree that your contributions
+will be licensed under its GPLv3 license.
 
 ---
 

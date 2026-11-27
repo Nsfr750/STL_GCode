@@ -117,4 +117,5 @@ Key dependencies are listed in `requirements.txt` and include:
 
 ## Contributing
 
-Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
+on how to contribute to this project.

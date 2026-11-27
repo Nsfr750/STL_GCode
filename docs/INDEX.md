@@ -1,18 +1,19 @@
 # STL to GCode Converter
 
-A powerful, open-source application for converting STL files to G-code for 3D printing and CNC machining, featuring a modern PyQt6 interface.
+A powerful, open-source application for converting STL files to G-code
+for 3D printing and CNC machining, featuring a modern PyQt6 interface.
 
 ## Table of Contents
 
-- [Features](#-features)
+- [Features](#features)
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
-- [User Guide](#-user-guide)
+- [User Guide](#user-guide)
 - [Development](#-development)
-- [API Reference](#-api-reference)
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Support](#-support)
+- [API Reference](#api-reference)
+- [Contributing](#contributing)
+- [License](#license)
+- [Support](#support)
 
 ## Features
 
@@ -44,12 +45,14 @@ pip install stl-to-gcode
 ### From Source
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/Nsfr750/STL_GCode.git
    cd STL_GCode
    ```
 
 2. Create and activate a virtual environment:
+
    ```bash
    # Windows
    python -m venv venv
@@ -61,6 +64,7 @@ pip install stl-to-gcode
    ```
 
 3. Install dependencies:
+
    ```bash
    pip install -r requirements.txt
    ```
@@ -87,19 +91,25 @@ For detailed usage instructions, see the [User Guide](usage.md).
 
 ## 🛠 Development
 
-Interested in contributing? Check out our [Development Guide](development.md) for setup instructions and coding standards.
+Interested in contributing? Check out our
+[Development Guide](development.md) for setup instructions
+and coding standards.
 
 ## API Reference
 
-For developers looking to extend the application, see the [API Reference](api.md).
+For developers looking to extend the application,
+see the [API Reference](api.md).
 
 ## Contributing
 
-Contributions are welcome! Please read our [Contributing Guidelines](CONTRIBUTING.md) for details on how to submit pull requests, report issues, or suggest new features.
+Contributions are welcome! Please read our
+[Contributing Guidelines](CONTRIBUTING.md) for details on how to
+submit pull requests, report issues, or suggest new features.
 
 ## License
 
-This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GPLv3 License -
+see the [LICENSE](LICENSE) file for details.
 
 ## Support
 
@@ -108,6 +118,5 @@ This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) fi
 
 ---
 
-<div align="center">
-  Made with ❤️ by <a href="https://github.com/Nsfr750">Nsfr750</a><br><a href="https://paypal.me/3dmega">Donate via PayPal</a>
-</div>
+Made with ❤️ by [Nsfr750](https://github.com/Nsfr750)
+— [Donate via PayPal](https://paypal.me/3dmega)
