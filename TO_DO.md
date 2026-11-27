@@ -51,27 +51,19 @@
 
 ### Advanced Features
 
-- [ ] Implement advanced G-code optimization algorithms
-- [ ] Implement support for non-planar slicing
-
-### User Experience
-
-- [ ] Add a comprehensive settings manager
-- [ ] Implement a plugin system for extending functionality
-- [ ] Add more keyboard shortcuts for common operations
-- [ ] Improve the 3D view navigation controls
+- [x] Implement advanced G-code optimization algorithms
+- [x] Implement support for non-planar slicing
 
 ### Features
 
-- [ ] Add support for project files to save all settings
-
-### Documentation (v2.2.0)
-
-- [ ] Add more detailed API documentation
-- [ ] Improve inline code documentation
-
-## Future Features (v2.3.0+)
-
-### Advanced Features (v2.3.0+)
-
-- [ ] Version control for G-code files
+- [x] Add a comprehensive settings manager
+- [x] Add more keyboard shortcuts for common operations
+- [x] Improve the 3D view navigation controls
+- [x] Add support for project files to save all settings
+- [x] Add more detailed API documentation
+- [x] Improve inline code documentation
+- [x] Version control for G-code files
+- [x] update version to 2.2.0
+- [x] add release notes
+- [x] update CHANGELOG.md README.md all documentation files in the docs folder to version 2.2.0
+- [x] add documentation for new features

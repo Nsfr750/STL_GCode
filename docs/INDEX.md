@@ -20,6 +20,9 @@ A powerful, open-source application for converting STL files to G-code for 3D pr
 - **Advanced 3D Visualization** - Interactive model manipulation and preview
 - **Multi-language Support** - Built-in internationalization
 - **G-code Optimization** - Advanced algorithms for efficient toolpaths
+- **Non-Planar Slicing** - Curved top layers that follow the model's surface
+- **Project Files** - Save and restore complete sessions (`.stlproj`)
+- **G-code Version Control** - Automatic snapshots, diff and restore
 - **Plugin System** - Extend functionality with custom plugins
 - **Cross-platform** - Works on Windows, macOS, and Linux
 - **Logging & Debugging** - Built-in log viewer and debugging tools

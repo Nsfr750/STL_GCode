@@ -46,7 +46,7 @@ graph TD
 #### 2. Toolbar
 
 | Icon | Function | Shortcut |
-|------|----------|----------|
+| ------ | ---------- | ---------- |
 | 📁   | Open File | `Ctrl+O` |
 | 💾   | Save G-code | `Ctrl+S` |
 | 🔄   | Refresh View | `F5` |
@@ -132,27 +132,82 @@ G28 ; Home all axes
 G29 ; Auto bed leveling
 ```
 
+### Project Files
+
+Save the complete working session — all slicer settings, the loaded STL
+file path, and optionally the generated G-code — as a `.stlproj` file:
+
+- **File → Save Project…** (`Ctrl+Shift+S`) writes the project.
+- **File → Open Project…** (`Ctrl+Shift+O`) restores settings and
+  reloads the model and G-code.
+
+### Non-Planar Slicing
+
+The top surface of the model can be printed with curved layers that
+follow its shape, removing stair-stepping artifacts on shallow curves
+and domes. Enable and tune it under **Settings → Advanced →
+Non-Planar Slicing**:
+
+- **Layers**: how many top layers are curved
+- **Max slope**: slope limit for nozzle safety
+- **Resolution / smoothing**: quality of the surface height field
+
+### G-code Optimization
+
+The optimizer (Settings → Optimization) supports advanced algorithms:
+2-opt travel path ordering, Douglas-Peucker simplification, collinear
+move merging, G2/G3 arc fitting, adaptive layer heights, volumetric
+flow limiting, coasting/wipe, seam positioning and gyroid infill.
+
+### G-code Version Control
+
+Every time a G-code file is saved, a timestamped snapshot is stored in
+a `.gcode_versions/` folder next to the file. Previous versions can be
+listed, diffed and restored through the `GCodeVersionStore` API.
+
+### Settings Profiles
+
+`SettingsManager` supports named profiles (`save_profile`,
+`load_profile`, `list_profiles`, `delete_profile`) stored under
+`config/profiles/`, plus `export_settings`/`import_settings` for
+sharing configuration as JSON files.
+
 ---
 
 ## Keyboard Shortcuts
 
-### Navigation
+### File Operations
 
-| Shortcut | Action |
-|----------|--------|
-| `WASD`   | Move camera |
-| `Q/E`    | Rotate view |
-| `R/F`    | Zoom in/out |
-| `Space`  | Reset view |
+| Shortcut       | Action                |
+| ---------------- | ----------------------- |
+| `Ctrl+O`       | Open STL file         |
+| `Ctrl+G`       | Open G-code file      |
+| `Ctrl+S`       | Save G-code           |
+| `Ctrl+Shift+O` | Open project file     |
+| `Ctrl+Shift+S` | Save project file     |
+| `Ctrl+Q`       | Quit application      |
+| `F5`           | Generate G-code       |
 
-### Model Manipulation
+### View
 
-| Shortcut | Action |
-|----------|--------|
-| `G`      | Grab selected |
-| `R`      | Rotate selected |
-| `S`      | Scale selected |
-| `Del`    | Delete selected |
+| Shortcut  | Action                  |
+| ----------- | ------------------------- |
+| `Ctrl+1`  | Top view                |
+| `Ctrl+2`  | Front view              |
+| `Ctrl+3`  | Side view               |
+| `Ctrl+4`  | Isometric view          |
+| `Ctrl+R`  | Reset 3D view           |
+| `Ctrl+I`  | Toggle infill display   |
+| `Ctrl+L`  | Toggle log viewer       |
+| `F12`     | Toggle log viewer       |
+
+### Other
+
+| Shortcut  | Action                |
+| ----------- | ----------------------- |
+| `Ctrl+,`  | Open settings         |
+| `Ctrl+U`  | Check for updates     |
+| `F1`      | Help documentation    |
 
 ---
 
